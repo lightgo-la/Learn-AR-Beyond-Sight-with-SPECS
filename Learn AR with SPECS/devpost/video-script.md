@@ -1,28 +1,37 @@
 # Demo video plan (under 3 minutes)
 
-Record Lens Studio's Interactive Preview (SPECS 27, Sunlit Room). Nobody needs glasses or a phone for this. Be upfront in the video that vibration and phone input cannot run in the preview, and that obstacle and road recognition are stood in by virtual objects.
+Record Lens Studio's Interactive Preview (SPECS 27, Sunlit Room) from a **landscape** window, not the tall default panel. Nobody needs glasses or a phone. Say up front that vibration and phone input cannot run in the preview, and that obstacle and road recognition are virtual stand-ins.
 
-## What the mouse and keyboard can show
+## Easiest way: the scripted demo
 
-WASD / Q / E to walk, right-drag to look, click acts as a pinch.
+1. Refresh the Preview panel (Interactive, Sunlit Room source).
+2. Open the LEAF panel, list scenarios, run `walk-guide-demo` with parameter `speed` = `1.3`. It takes about 2:46.
+3. Start screen recording just before pressing run. Captions on screen name each chapter, so narration can be short.
 
-| Time | Show | Say |
-|---|---|---|
-| 0:00-0:15 | Title card with `lens-icon.png`, then the room with the cyan route, green target, orange obstacles | "Walk Guide: a demo of non-visual navigation cues for people with low vision. It is not a real walking aid." Point at the demo notice on the card. |
-| 0:15-0:40 | Click "Check road", then "Start/Stop". Status card shows the road name and "On course" with "Haptic: on course (1x, weak)" | "The Lens knows which road this is, here faked with a button, and tells you you are on course with one soft pulse every few seconds. Silence means fine." |
-| 0:40-1:10 | Walk off the route sideways | "Drift off the route and the pulse count tells you which way to turn: two for left, three for right. The off-course sound comes from the direction of the route." |
-| 1:10-1:45 | Walk toward an orange obstacle | "Obstacles use strength and speed for distance, and the same count for direction. Under 50 cm the warning takes priority over everything." Show the "Haptic: obstacle ..." lines. |
-| 1:45-2:05 | Click "Alert mode" through all three modes | "Sound only for people without a phone, vibration only to keep audio quiet. In sound-only mode the on-course tone returns." |
-| 2:05-2:25 | Walk into the green target | "Arrival is one success pattern and one short rising tone." |
+The demo moves the course around a standing user, so the camera never moves. Hand and phone inputs are simulated inside the scenario and the captions say so.
 
-## What must be shown another way
+| Chapter (caption) | What the viewer sees |
+|---|---|
+| Intro | Demo notice, blue status card, pulse light legend |
+| 1. Check road, start | "On course", one weak pulse every 3 s |
+| 2. Drift off course | "Haptic: route right (3x)", then "route left (2x)", then back |
+| 3. Alert mode | Both, Haptic only, Sound only on the status card |
+| 4. Arm scan | Simulated hand: "Scan: obstacle", "Scan: route direction" |
+| 5. Phone | Tap stops and starts, long press changes mode (simulated call) |
+| 6. Obstacles | Pulse count is direction, strength is distance. Dead ahead becomes strong |
+| 7. Arrival | Green pulse light, "Arrived" |
+| Limits, license | Vibration needs a paired phone, recognition is simulated, MIT |
 
-These need a hand or phone, which the mouse cannot drive. Show them from the LEAF panel instead: run `walk-guide-arm-scan`, `walk-guide-touch`, and `walk-guide-scan-logic` and show them passing.
+## Pulse light
 
-| Time | Show | Say |
-|---|---|---|
-| 2:25-2:50 | LEAF panel: all scenarios passing, then `walk-guide-arm-scan` | "Pointing the arm works like a cane sweep: a buzz when the arm points at an obstacle, a success pulse when it points along the route. A simulated hand drives this test. Phone tap to start, long press to switch mode, is covered by unit tests because the preview has no phone." |
-| 2:50-3:00 | Closing card | "Vibration runs on a paired phone and is not proven in the preview. Next step is testing on real hardware." |
+Because the preview cannot vibrate, a small light beside the status card flashes for every pulse that would be sent: blue weak, yellow medium, orange strong, green arrived. A legend line under the status card says so. Mention in the narration that this is a visual echo for the video.
+
+## Narration points
+
+- "Walk Guide is a demo of non-visual navigation cues for people with low vision. It is not a real walking aid."
+- "Direction is the number of pulses: one ahead, two left, three right. Distance is strength and speed. Quiet means fine."
+- "Pointing an arm works like a cane sweep."
+- "Vibration goes through a paired phone and is not proven in the preview. Next step is real hardware."
 
 ## Do not claim
 
@@ -30,3 +39,8 @@ These need a hand or phone, which the mouse cannot drive. Show them from the LEA
 - Real obstacle or road recognition. Both are virtual stand-ins.
 - That spatial sound direction was heard. Settings are verified, listening is not.
 - That the Lens helps blind users walk safely.
+- That the captions are part of the Lens. They come from the demo scenario only.
+
+## Before upload
+
+- Under 3:00, public on YouTube, English narration or captions, no third-party trademarks, no copyrighted music.

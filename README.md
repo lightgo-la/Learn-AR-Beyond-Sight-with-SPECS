@@ -11,6 +11,7 @@ A Spectacles (SPECS) Lens demo for **Learn AR with SPECS**: navigation cues for 
 Direction is carried by vibration pulse count (ahead 1, left 2, right 3). Distance is carried by strength and repeat rate. Spatial sound is a secondary channel, kept sparse to reduce auditory load. Pointing an arm works like a cane sweep: the Lens buzzes when the arm points at an obstacle and gives a success pulse when it points along the route.
 
 Full design, decisions and known limits: [`Learn AR with SPECS/devpost/design-brief.md`](Learn%20AR%20with%20SPECS/devpost/design-brief.md).
+Devpost submission text: [Learn AR with SPECS/devpost/submission.md](Learn%20AR%20with%20SPECS/devpost/submission.md).
 Demo video plan: [`Learn AR with SPECS/devpost/video-script.md`](Learn%20AR%20with%20SPECS/devpost/video-script.md).
 
 ## Run it
@@ -42,7 +43,15 @@ If no phone is connected, the default "both" mode falls back to sound so the on-
 
 ## Tests
 
-LEAF scenarios live in `Learn AR with SPECS/Assets/LeafTests/` (20 scenarios, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
+**Node unit tests** (no Lens Studio needed, run in CI): `npm install` then `npm test`. They cover route, haptic plan, alert mode, scan and touch logic.
+
+**LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (21 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
+
+**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (about 2:46) to play the whole story with captions for the video. The captions come from the demo only.
+
+## Pulse light
+
+The preview cannot vibrate, so a small light beside the status card flashes for each pulse that would be sent: blue weak, yellow medium, orange strong, green arrived. It is a visual echo for demos and not part of the non-visual experience.
 
 ## Project layout
 
@@ -51,7 +60,7 @@ Learn AR with SPECS/            Lens Studio project
   Assets/Scripts/               Lens scripts (guidance, haptics, scan, touch, config)
   Assets/LeafTests/             LEAF test scenarios
   Assets/GeneratedSFX/          Generated sound effects
-  devpost/                      Design brief, video plan, lens icon
+  devpost/                      Design brief, submission text, video plan, lens icon
 ```
 
 ## Lens icon

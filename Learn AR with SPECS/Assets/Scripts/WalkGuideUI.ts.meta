@@ -32,6 +32,7 @@
     captionHost: false
     captionPanel: false
     checkButtonHost: false
+    legendHost: false
     modeButtonHost: false
     noticeHost: false
     pulseMedium: false
@@ -54,6 +55,7 @@
       modeButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       statusHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       noticeHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      legendHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       captionHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       captionPanel: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       pulseWeak: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
@@ -69,6 +71,7 @@
     - // @input SceneObject modeButtonHost
     - // @input SceneObject statusHost
     - // @input SceneObject noticeHost
+    - // @input SceneObject legendHost
     - // @input SceneObject captionHost
     - // @input SceneObject captionPanel
     - // @input SceneObject pulseWeak

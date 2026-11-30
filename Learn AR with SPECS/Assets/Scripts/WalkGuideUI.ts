@@ -3,8 +3,9 @@ import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/Elemen
 import {HapticKind} from "./WalkGuideHaptics"
 
 const STATUS_TEXT_SIZE = 90
-const NOTICE_TEXT_SIZE = 56
+const NOTICE_TEXT_SIZE = 72
 const CAPTION_TEXT_SIZE = 64
+const LEGEND_TEXT_SIZE = 60
 const PULSE_FLASH_SECONDS = 0.12
 
 @component
@@ -23,6 +24,9 @@ export class WalkGuideUI extends BaseScriptComponent {
 
   @input
   noticeHost: SceneObject
+
+  @input
+  legendHost: SceneObject
 
   @input
   captionHost: SceneObject
@@ -128,6 +132,12 @@ export class WalkGuideUI extends BaseScriptComponent {
     this.statusText = this.statusHost.createComponent("Component.Text") as Text
     this.statusText.size = STATUS_TEXT_SIZE
     this.statusText.text = ""
+
+    if (this.legendHost) {
+      const legendText = this.legendHost.createComponent("Component.Text") as Text
+      legendText.size = LEGEND_TEXT_SIZE
+      legendText.text = "Pulse light: blue weak, yellow medium,\norange strong, green arrived"
+    }
 
     if (this.captionHost) {
       this.captionText = this.captionHost.createComponent("Component.Text") as Text
