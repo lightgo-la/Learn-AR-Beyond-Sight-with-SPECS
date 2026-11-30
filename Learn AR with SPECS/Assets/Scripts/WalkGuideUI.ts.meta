@@ -1,0 +1,59 @@
+- !<AssetImportMetadata/b8880032-2bc9-4db8-85c4-1a856ec3f008>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 275c1005-7b60-439b-8625-0a93c4968200
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 275c1005-7b60-439b-8625-0a93c4968200
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 6a2b4cf0-bdbd-47fc-bd32-5e7c36d34185
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/6a2b4cf0-bdbd-47fc-bd32-5e7c36d34185>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 5dbe8b88-ee88-4568-abea-4da9730718ee
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    checkButtonHost: false
+    modeButtonHost: false
+    noticeHost: false
+    startButtonHost: false
+    statusHost: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - startButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      checkButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      modeButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      statusHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      noticeHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject startButtonHost
+    - // @input SceneObject checkButtonHost
+    - // @input SceneObject modeButtonHost
+    - // @input SceneObject statusHost
+    - // @input SceneObject noticeHost

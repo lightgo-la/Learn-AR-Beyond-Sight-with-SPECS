@@ -1,0 +1,65 @@
+- !<AssetImportMetadata/39e7ea8b-4893-4d1b-b1c5-4f26408e9d03>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 89991b9e-d041-4248-a718-5ce844df8b47
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 89991b9e-d041-4248-a718-5ce844df8b47
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> aaaabe38-ced4-45e3-a5a7-3081383e9452
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/aaaabe38-ced4-45e3-a5a7-3081383e9452>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: dac8286c-001e-45b0-9a8e-4eea37a113a1
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    cameraObject: false
+    obstacleA: false
+    obstacleB: false
+    routeHint: false
+    routeStart: false
+    targetObject: false
+    ui: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      routeStart: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      targetObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      routeHint: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      obstacleA: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      obstacleB: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      ui: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject cameraObject
+    - // @input SceneObject routeStart
+    - // @input SceneObject targetObject
+    - // @input SceneObject routeHint
+    - // @input SceneObject obstacleA
+    - // @input SceneObject obstacleB
+    - // @input AssignableType_1 ui
