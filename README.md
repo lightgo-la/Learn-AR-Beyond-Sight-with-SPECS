@@ -4,7 +4,7 @@ A Spectacles (SPECS) Lens demo for **Learn AR with SPECS**: navigation cues for 
 
 > **This is a demo. It is not a real walking aid and must not be used for real walking guidance.**
 
-<img width="1044" height="759" alt="Learn-AR-Beyond-Sight-with-SPECS" src="https://github.com/user-attachments/assets/b3b62afa-c783-4c71-94e6-e75868d4a8b7" />
+<img width="1042" height="765" alt="Learn-AR-Beyond-Sight-with-SPECS" src="https://github.com/user-attachments/assets/8e2acba3-4506-4919-9ab3-d3654c361007" />
 
 ## Idea
 
