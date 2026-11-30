@@ -4,6 +4,8 @@ A Spectacles (SPECS) Lens demo for **Learn AR with SPECS**: navigation cues for 
 
 > **This is a demo. It is not a real walking aid and must not be used for real walking guidance.**
 
+<img width="1044" height="759" alt="Learn-AR-Beyond-Sight-with-SPECS" src="https://github.com/user-attachments/assets/b3b62afa-c783-4c71-94e6-e75868d4a8b7" />
+
 ## Idea
 
 Direction is carried by vibration pulse count (ahead 1, left 2, right 3). Distance is carried by strength and repeat rate. Spatial sound is a secondary channel, kept sparse to reduce auditory load. Pointing an arm works like a cane sweep: the Lens buzzes when the arm points at an obstacle and gives a success pulse when it points along the route.
