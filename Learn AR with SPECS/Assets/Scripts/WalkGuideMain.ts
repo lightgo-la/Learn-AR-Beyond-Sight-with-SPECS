@@ -2,6 +2,7 @@ import {
   ARRIVE_CM,
   ARRIVE_REARM_CM,
   HAPTIC_OBSTACLE_DURATION,
+  HAPTIC_SCAN_LOST_DURATION,
   HAPTIC_SPACING,
   OBSTACLE_AUDIO_CM,
   OBSTACLE_INTERVAL,
@@ -32,7 +33,7 @@ import {
   readObstacle,
 } from "./WalkGuidePlan"
 import {RouteState, computeRoute} from "./WalkGuideRoute"
-import {HandPointer, SCAN_LOOKAHEAD_CM, ScanResult, classifyScan, scanBand} from "./WalkGuideScan"
+import {HandPointer, SCAN_LOOKAHEAD_CM, ScanResult, ScanTracker, classifyScan, scanBand} from "./WalkGuideScan"
 import {PhoneInput} from "./WalkGuideTouch"
 import {WalkGuideUI} from "./WalkGuideUI"
 
@@ -65,11 +66,11 @@ export class WalkGuideMain extends BaseScriptComponent {
 
   private nextOffCourse: number = 0
   private nextObstacle: number = 0
-  private nextHaptic: number = 0
   private nextOnCourseAudio: number = 0
   private nextScanAudio: number = 0
-  private hapticKey: string = ""
   private audioPulses: number = 0
+  private scanTracker: ScanTracker = new ScanTracker()
+  private cueLabel: string = ""
 
   private haptics: HapticPlayer | null = null
   private phoneInput: PhoneInput | null = null
@@ -106,10 +107,12 @@ export class WalkGuideMain extends BaseScriptComponent {
     }
   }
 
-  debugCounts(): {audio: number; haptic: number; flashes: number} {
+  debugCounts(): {audio: number; haptic: number; flashes: number; errorPulses: number; selectPulses: number} {
     return {
       audio: this.audioPulses,
       haptic: this.haptics ? this.haptics.pulsesEmitted : 0,
+      errorPulses: this.haptics ? this.haptics.pulsesOf("error") : 0,
+      selectPulses: this.haptics ? this.haptics.pulsesOf("select") : 0,
       flashes: this.ui ? this.ui.debugFlashes() : 0,
     }
   }
@@ -179,19 +182,22 @@ export class WalkGuideMain extends BaseScriptComponent {
     this.arrivalArmed = false
     this.nextOffCourse = 0
     this.nextObstacle = 0
-    this.nextHaptic = 0
     this.nextOnCourseAudio = 0
     this.nextScanAudio = 0
-    this.hapticKey = ""
+    this.scanTracker.reset()
+    if (this.haptics) {
+      this.haptics.resetPattern()
+    }
   }
 
   private toggleMode(): void {
     this.mode = nextMode(this.mode)
     this.modeTouched = true
-    this.hapticKey = ""
-    this.nextHaptic = 0
-    if (!hapticActive(this.mode) && this.haptics) {
-      this.haptics.cancel()
+    if (this.haptics) {
+      this.haptics.resetPattern()
+      if (!hapticActive(this.mode)) {
+        this.haptics.cancel()
+      }
     }
     if (!audioActive(this.mode)) {
       this.stopAllAudio()
@@ -234,8 +240,8 @@ export class WalkGuideMain extends BaseScriptComponent {
 
   private confirmHaptic(kind: HapticKind, count: number): void {
     if (this.haptics) {
-      this.haptics.cancel()
-      this.haptics.play(kind, count, getTime(), 0.1, HAPTIC_SPACING)
+      this.cueLabel = "Haptic: confirm (" + count + "x)"
+      this.haptics.cue(kind, count, getTime(), 0.1, HAPTIC_SPACING)
     }
   }
 
@@ -368,7 +374,13 @@ export class WalkGuideMain extends BaseScriptComponent {
     lines: string[],
   ): ScanResult | null {
     const heading = this.pointer ? this.pointer.read(user.x, user.z) : null
+    if (this.scanTracker.update(heading !== null, now)) {
+      this.onScanLost(now)
+    }
     if (!heading) {
+      if (this.scanTracker.showingLost(now)) {
+        lines.push("Scan: arm out of view")
+      }
       return null
     }
     const points = readings.map((reading) => ({x: user.x + reading.dx, z: user.z + reading.dz}))
@@ -404,6 +416,11 @@ export class WalkGuideMain extends BaseScriptComponent {
       this.scanHaptic(scan, now)
       return
     }
+    const urgent = isEmergency(nearest)
+    if (!urgent && this.haptics && this.haptics.isHolding(now)) {
+      lines.push(this.cueLabel)
+      return
+    }
     const plan = planGuidanceHaptic(
       forward.x,
       forward.z,
@@ -413,7 +430,7 @@ export class WalkGuideMain extends BaseScriptComponent {
       route.projX - user.x,
       route.projZ - user.z,
     )
-    this.emitHaptic(plan.key, plan.kind, plan.count, plan.duration, plan.interval, now)
+    this.emitHaptic(plan.key, plan.kind, plan.count, plan.duration, plan.interval, now, urgent)
     lines.push(plan.label)
   }
 
@@ -430,10 +447,19 @@ export class WalkGuideMain extends BaseScriptComponent {
       this.emitHaptic("scan-obstacle-" + band.label, band.kind, 1, HAPTIC_OBSTACLE_DURATION, band.interval, now)
     } else if (scan.kind === "route") {
       this.emitHaptic("scan-route", "success", 1, 0.2, 1.0, now)
-    } else if (this.hapticKey !== "scan-none" && this.haptics) {
-      this.hapticKey = "scan-none"
-      this.haptics.cancel()
+    } else if (this.haptics) {
+      this.haptics.silence("scan-none", now)
     }
+  }
+
+  // The scanning hand left the camera view. One Error pulse tells the user the scan stopped,
+  // so silence is not mistaken for "nothing there". Guidance pulses resume after the cue.
+  private onScanLost(now: number): void {
+    if (!hapticActive(this.mode) || !this.haptics) {
+      return
+    }
+    this.cueLabel = "Haptic: arm out of view (error pattern)"
+    this.haptics.cue("error", 1, now, HAPTIC_SCAN_LOST_DURATION, HAPTIC_SPACING)
   }
 
   private emitHaptic(
@@ -443,18 +469,10 @@ export class WalkGuideMain extends BaseScriptComponent {
     duration: number,
     interval: number,
     now: number,
+    urgent: boolean = false,
   ): void {
-    if (!this.haptics) {
-      return
-    }
-    if (key !== this.hapticKey) {
-      this.hapticKey = key
-      this.nextHaptic = 0
-      this.haptics.cancel()
-    }
-    if (now >= this.nextHaptic) {
-      this.haptics.play(kind, count, now, duration, HAPTIC_SPACING)
-      this.nextHaptic = now + interval
+    if (this.haptics) {
+      this.haptics.repeat(key, kind, count, duration, HAPTIC_SPACING, interval, now, urgent)
     }
   }
 }
