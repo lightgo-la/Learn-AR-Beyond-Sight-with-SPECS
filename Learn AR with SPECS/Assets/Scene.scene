@@ -386,8 +386,9 @@
       routeStart: !<reference.SceneObject> b23c24b2-196b-4fd2-94f5-79d8ee498672
       targetObject: !<reference.SceneObject> b9bd8e4e-52bf-4631-aa4f-3dce9b899bcd
       routeHint: !<reference.SceneObject> fc5bd3a9-d83c-42b1-9ae4-c34608445874
-      obstacleA: !<reference.SceneObject> 65550128-7138-4adc-a9b8-c22ac0b29673
-      obstacleB: !<reference.SceneObject> 6bf34d33-3c7e-4678-9abe-ef4cf79b9a88
+      obstacles: !<reference.SceneObject[]>
+        - !<reference> 65550128-7138-4adc-a9b8-c22ac0b29673
+        - !<reference> 6bf34d33-3c7e-4678-9abe-ef4cf79b9a88
       ui: !<MappingBased.AssignableType_1> 0738f998-e122-4734-86a4-477aa2e8e963
   ScriptTypes:
     "":

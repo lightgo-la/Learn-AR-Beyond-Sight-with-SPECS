@@ -1,0 +1,122 @@
+import {
+  GAZE_CONE_COS,
+  HAPTIC_FAR_DEVIATION_CM,
+  HAPTIC_MID_CM,
+  HAPTIC_NEAR_CM,
+  HAPTIC_OBSTACLE_DURATION,
+  HAPTIC_ON_COURSE_INTERVAL,
+  HAPTIC_ROUTE_DURATION,
+  OBSTACLE_SHOW_CM,
+} from "./WalkGuideConfig"
+import {HapticKind, SIDE_LABEL, pulseCount, sideOf} from "./WalkGuideHaptics"
+
+export interface ObstacleReading {
+  index: number
+  dx: number
+  dz: number
+  distance: number
+}
+
+export interface HapticPlan {
+  key: string
+  kind: HapticKind
+  count: number
+  duration: number
+  interval: number
+  label: string
+}
+
+export function readObstacle(index: number, dx: number, dz: number): ObstacleReading {
+  return {index: index, dx: dx, dz: dz, distance: Math.hypot(dx, dz)}
+}
+
+export function nearestWithin(readings: ObstacleReading[], rangeCm: number): ObstacleReading | null {
+  let best: ObstacleReading | null = null
+  for (const reading of readings) {
+    if (reading.distance <= 0 || reading.distance >= rangeCm) {
+      continue
+    }
+    if (best === null || reading.distance < best.distance) {
+      best = reading
+    }
+  }
+  return best
+}
+
+export function gazedDistance(readings: ObstacleReading[], forwardX: number, forwardZ: number): number | null {
+  const forwardLength = Math.hypot(forwardX, forwardZ)
+  if (forwardLength <= 0) {
+    return null
+  }
+  let best: number | null = null
+  for (const reading of readings) {
+    if (reading.distance <= 0 || reading.distance >= OBSTACLE_SHOW_CM) {
+      continue
+    }
+    const cos = (reading.dx * forwardX + reading.dz * forwardZ) / (reading.distance * forwardLength)
+    if (cos >= GAZE_CONE_COS && (best === null || reading.distance < best)) {
+      best = reading.distance
+    }
+  }
+  return best
+}
+
+export function isEmergency(nearest: ObstacleReading | null): boolean {
+  return nearest !== null && nearest.distance <= HAPTIC_NEAR_CM
+}
+
+export function planGuidanceHaptic(
+  forwardX: number,
+  forwardZ: number,
+  nearest: ObstacleReading | null,
+  onCourse: boolean,
+  deviation: number,
+  routeDx: number,
+  routeDz: number,
+): HapticPlan {
+  if (nearest !== null) {
+    const side = sideOf(forwardX, forwardZ, nearest.dx, nearest.dz)
+    const count = pulseCount(side)
+    let band = "약"
+    let kind: HapticKind = "low"
+    let interval = 1.5
+    if (nearest.distance <= HAPTIC_NEAR_CM) {
+      band = "강"
+      kind = "high"
+      interval = 0.7
+    } else if (nearest.distance <= HAPTIC_MID_CM) {
+      band = "중"
+      kind = "medium"
+      interval = 1.0
+    }
+    return {
+      key: "obstacle-" + side + "-" + band,
+      kind: kind,
+      count: count,
+      duration: HAPTIC_OBSTACLE_DURATION,
+      interval: interval,
+      label: "진동: 장애물 " + SIDE_LABEL[side] + " (" + count + "회·" + band + ")",
+    }
+  }
+  if (!onCourse) {
+    const side = sideOf(forwardX, forwardZ, routeDx, routeDz)
+    const count = pulseCount(side)
+    const far = deviation > HAPTIC_FAR_DEVIATION_CM
+    return {
+      key: "route-" + side + "-" + (far ? "far" : "near"),
+      kind: "tick",
+      count: count,
+      duration: HAPTIC_ROUTE_DURATION,
+      interval: far ? 1.2 : 2.0,
+      label: "진동: 길은 " + SIDE_LABEL[side] + " (" + count + "회)",
+    }
+  }
+  return {
+    key: "on-course",
+    kind: "select",
+    count: 1,
+    duration: HAPTIC_ROUTE_DURATION,
+    interval: HAPTIC_ON_COURSE_INTERVAL,
+    label: "진동: 맞는 길 (1회·약)",
+  }
+}

@@ -5,7 +5,9 @@ import {WalkGuideArrivalScenario} from "./WalkGuideArrivalScenario"
 import {WalkGuideHapticObstacleScenario} from "./WalkGuideHapticObstacleScenario"
 import {WalkGuideHapticRouteScenario} from "./WalkGuideHapticRouteScenario"
 import {WalkGuideHapticOnlyScenario} from "./WalkGuideHapticOnlyScenario"
+import {WalkGuideLogicScenario} from "./WalkGuideLogicScenario"
 import {WalkGuideModeCycleScenario} from "./WalkGuideModeCycleScenario"
+import {WalkGuideNoPhoneFallbackScenario} from "./WalkGuideNoPhoneFallbackScenario"
 import {WalkGuideObstacleScenario} from "./WalkGuideObstacleScenario"
 import {WalkGuideScanLogicScenario} from "./WalkGuideScanLogicScenario"
 import {WalkGuideSoundOnlyScenario} from "./WalkGuideSoundOnlyScenario"
@@ -41,5 +43,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "walk-guide-stop-silence", typename: WalkGuideStopSilenceScenario.getTypeName()},
     {id: "walk-guide-scan-logic", typename: WalkGuideScanLogicScenario.getTypeName()},
     {id: "walk-guide-arm-scan", typename: WalkGuideArmScanScenario.getTypeName()},
+    {id: "walk-guide-logic", typename: WalkGuideLogicScenario.getTypeName()},
+    {id: "walk-guide-no-phone-fallback", typename: WalkGuideNoPhoneFallbackScenario.getTypeName()},
   ]
 }

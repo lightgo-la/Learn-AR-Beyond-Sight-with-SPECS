@@ -52,6 +52,17 @@ export class HapticPlayer {
     return this.controller
   }
 
+  isReachable(): boolean {
+    if (!this.controller) {
+      return false
+    }
+    try {
+      return this.controller.isControllerAvailable()
+    } catch (error) {
+      return false
+    }
+  }
+
   play(kind: HapticKind, count: number, now: number, duration: number, spacing: number): void {
     for (let i = 0; i < count; i++) {
       this.queue.push({at: now + i * spacing, kind: kind, duration: duration})

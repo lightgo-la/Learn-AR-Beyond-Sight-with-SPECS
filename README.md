@@ -1,0 +1,62 @@
+# Walk Guide
+
+A Spectacles (SPECS) Lens demo for **Learn AR with SPECS**: navigation cues for people with low vision that do not depend on looking at a screen.
+
+> 시각에 의존하지 않는 길 안내 신호를 다루는 SPECS 렌즈 데모입니다. **실제 보행 안내용이 아니며 데모입니다.**
+
+## Idea
+
+Direction is carried by vibration pulse count (ahead 1, left 2, right 3). Distance is carried by strength and repeat rate. Spatial sound is a secondary channel, kept sparse to reduce auditory load. Pointing an arm works like a cane sweep: the Lens buzzes when the arm points at an obstacle and gives a success pulse when it points along the route.
+
+Full design, decisions and known limits: [`Learn AR with SPECS/devpost/design-brief.md`](Learn%20AR%20with%20SPECS/devpost/design-brief.md).
+Demo video plan: [`Learn AR with SPECS/devpost/video-script.md`](Learn%20AR%20with%20SPECS/devpost/video-script.md).
+
+## Run it
+
+1. Open `Learn AR with SPECS/Learn AR with SPECS.esproj` in **Lens Studio 5.25 or newer**.
+2. In the Preview panel choose device **SPECS 27** and input **Interactive**.
+3. Walk with WASD, look with right-drag, click acts as a pinch.
+
+| Control | Action |
+|---|---|
+| 안내 시작/멈춤 | Start or stop guidance |
+| 길 확인 | Shows the current road name (a hard-coded stand-in) |
+| 알림 방식 | Cycles both, vibration only, sound only |
+| Phone tap / long press | Start-stop / change mode (needs a paired phone) |
+| Arm extended | Pointing scan (needs hand tracking) |
+
+## What is real and what is not
+
+| Part | Status |
+|---|---|
+| Direction, distance and mode logic | Verified in the preview by LEAF tests |
+| Vibration | **Not runnable in the preview.** The status card shows the pattern that would be sent. Unverified on hardware |
+| Phone touch input | Gesture logic is unit-tested. Real touch events are unverified |
+| Sound direction | Spatial audio settings are verified. Listening was not done |
+| Obstacle and road recognition | **Simulated** with virtual objects |
+| Arm scan | Verified with a simulated hand over roughly ±12°. Wide real arm sweeps are unverified, and hand tracking only works inside the glasses camera view |
+
+If no phone is connected, the default "both" mode falls back to sound so the on-course signal is not lost.
+
+## Tests
+
+LEAF scenarios live in `Learn AR with SPECS/Assets/LeafTests/` (20 scenarios, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
+
+## Project layout
+
+```
+Learn AR with SPECS/            Lens Studio project
+  Assets/Scripts/               Lens scripts (guidance, haptics, scan, touch, config)
+  Assets/LeafTests/             LEAF test scenarios
+  Assets/GeneratedSFX/          Generated sound effects
+  devpost/                      Design brief, video plan, lens icon
+```
+
+## Lens icon
+
+The icon source is `Learn AR with SPECS/devpost/lens-icon.png`. Lens Studio keeps its working copy under `Cache/`, which is not committed. After a fresh clone, set the icon again. In the Editor API, read `project.metaInfo`, change it, then assign it back to `project.metaInfo`, because reading it returns a copy.
+
+## Notes
+
+- Vibration is requested from a paired phone through `MotionController.invokeHaptic`. Glasses have no vibration motor.
+- No license has been chosen yet.
