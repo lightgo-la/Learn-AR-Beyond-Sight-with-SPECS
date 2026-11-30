@@ -46,6 +46,8 @@ If no phone is connected, the default "both" mode falls back to sound so the on-
 
 **Node unit tests** (no Lens Studio needed, run in CI): `npm install` then `npm test`. They cover route, haptic plan, alert mode, scan and touch logic, and record the exact haptic requests (preset, length, start time) to check priority cut-off, confirmation cues and that every pattern stays countable. Each of 8 deliberately injected faults made them fail.
 
+**Property-based QC** (`tests/qc.test.ts`, part of `npm test`): 16 rules from the design brief are checked against reference models on random cases: direction code, obstacle priority and bands, gaze and scan cones, route geometry and look-ahead, lost-hand timing, touch gestures, alert modes, the haptic player's timeline, and the pulse trainer rows. CI runs 1,000 cases per rule. For a full pass run `QC_RUNS=10000 npm test`; `QC_SEED` reproduces a run. On 2026-12-01, 10,000 cases per rule on three seeds (480,000 cases) passed, and the QC caught 23 of 24 injected faults (the one it missed only changes behavior at exactly 150 cm).
+
 **LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (21 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
 
 **Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (2:48 measured, all demo checks passing) to play the whole story with captions for the video. The captions come from the demo only.
