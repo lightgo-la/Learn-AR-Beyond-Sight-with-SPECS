@@ -3,6 +3,8 @@ export type RGB = [number, number, number]
 const LIGHT_X = 0.42
 const LIGHT_Y = 0.82
 const LIGHT_Z = 0.4
+// Specs displays add light, so near-black colors vanish. Lift every channel so dark parts stay visible.
+const LIFT = 0.3
 const LIGHT_LENGTH = Math.hypot(LIGHT_X, LIGHT_Y, LIGHT_Z)
 
 export class Part {
@@ -123,19 +125,9 @@ export class Part {
   private vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, color: RGB): void {
     const diffuse = Math.max(0, (nx * LIGHT_X + ny * LIGHT_Y + nz * LIGHT_Z) / LIGHT_LENGTH)
     const near = Math.min(1, Math.max(0, (y - this.floorY) / 22))
-    const k = (0.52 + 0.56 * diffuse) * (0.72 + 0.28 * near)
-    this.builder.appendVerticesInterleaved([
-      x,
-      y,
-      z,
-      nx,
-      ny,
-      nz,
-      Math.min(1, color[0] * k),
-      Math.min(1, color[1] * k),
-      Math.min(1, color[2] * k),
-      1,
-    ])
+    const k = (0.6 + 0.5 * diffuse) * (0.8 + 0.2 * near)
+    const lift = (c: number): number => Math.min(1, (LIFT + (1 - LIFT) * c) * k)
+    this.builder.appendVerticesInterleaved([x, y, z, nx, ny, nz, lift(color[0]), lift(color[1]), lift(color[2]), 1])
     this.count++
   }
 }
