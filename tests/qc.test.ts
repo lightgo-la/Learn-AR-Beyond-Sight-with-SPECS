@@ -281,6 +281,29 @@ property("computeRoute: a walker on the line is on course and heads toward the t
   assert.ok(Math.abs(r.headingX - dir.x) < 1e-9 && Math.abs(r.headingZ - dir.z) < 1e-9)
 })
 
+property("computeRoute: the route direction points at the spot 150 cm further along the route", 16, (g) => {
+  // Brief: the arm scan's "route direction" is toward the point 150 cm ahead along the route from the
+  // walker's current position (clamped at the target).
+  const sx = g.num(-500, 500)
+  const sz = g.num(-500, 500)
+  const len = g.num(50, 1500)
+  const dir = g.unit()
+  const tx = sx + dir.x * len
+  const tz = sz + dir.z * len
+  const ux = g.num(-800, 800)
+  const uz = g.num(-800, 800)
+  const along = Math.min(len, Math.max(0, (ux - sx) * dir.x + (uz - sz) * dir.z))
+  const ahead = Math.min(len, along + 150)
+  const lx = sx + dir.x * ahead - ux
+  const lz = sz + dir.z * ahead - uz
+  const d = Math.hypot(lx, lz)
+  if (d < 2) {
+    return "skip"
+  }
+  const r = computeRoute(ux, uz, sx, sz, tx, tz, 150)
+  assert.ok(Math.abs(r.headingX - lx / d) < 1e-9 && Math.abs(r.headingZ - lz / d) < 1e-9, "heading")
+})
+
 // --- Arm scan ------------------------------------------------------------------------------------
 
 property("classifyScan: nearest obstacle inside 15 degrees and 3 m, else route direction, else none", 9, (g) => {
@@ -328,11 +351,18 @@ property("ScanTracker matches its spec on random tracking streams", 11, (g) => {
   let lastSeen = -1
   let lostAt = -1
   let t = 0
-  const steps = g.int(20, 200)
-  for (let s = 0; s < steps; s++) {
+  // Tracking comes in runs (an arm held out, then swung away), so the stream is built from segments
+  // of 0 to 2.5 s. Per-frame coin flips would almost never leave the hand unseen for over 1.5 s.
+  const frame = g.pick([1 / 120, 1 / 60, 1 / 30])
+  const plan: boolean[] = []
+  for (let segment = g.int(2, 8); segment > 0; segment--) {
+    const seen = g.r() < 0.5
+    for (let n = Math.floor(g.num(0, 2.5) / frame); n > 0; n--) plan.push(seen)
+  }
+  for (let s = 0; s < plan.length; s++) {
     // Real frame times jitter a little, which also keeps sums off the exact grace and hold edges.
-    t += g.pick([1 / 120, 1 / 60, 1 / 30, g.num(0.05, 0.6)]) * g.num(0.97, 1.03)
-    const seen = g.r() < 0.6
+    t += frame * g.num(0.97, 1.03)
+    const seen = plan[s]
     let expectLost = false
     if (seen) {
       if (heldSince < 0) heldSince = t
