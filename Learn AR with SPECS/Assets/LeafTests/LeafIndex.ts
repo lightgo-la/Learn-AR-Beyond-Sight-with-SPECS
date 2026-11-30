@@ -2,6 +2,7 @@ import {scenariosIndex} from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecora
 import {ScenarioMetadata} from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata"
 import {WalkGuideArmScanScenario} from "./WalkGuideArmScanScenario"
 import {WalkGuideArrivalScenario} from "./WalkGuideArrivalScenario"
+import {WalkGuideDemoScenario} from "./WalkGuideDemoScenario"
 import {WalkGuideHapticObstacleScenario} from "./WalkGuideHapticObstacleScenario"
 import {WalkGuideHapticRouteScenario} from "./WalkGuideHapticRouteScenario"
 import {WalkGuideHapticOnlyScenario} from "./WalkGuideHapticOnlyScenario"
@@ -45,5 +46,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "walk-guide-arm-scan", typename: WalkGuideArmScanScenario.getTypeName()},
     {id: "walk-guide-logic", typename: WalkGuideLogicScenario.getTypeName()},
     {id: "walk-guide-no-phone-fallback", typename: WalkGuideNoPhoneFallbackScenario.getTypeName()},
+    {id: "walk-guide-demo", typename: WalkGuideDemoScenario.getTypeName(), parameters: {speed: "1"}},
   ]
 }

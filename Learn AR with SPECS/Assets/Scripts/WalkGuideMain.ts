@@ -106,8 +106,12 @@ export class WalkGuideMain extends BaseScriptComponent {
     }
   }
 
-  debugCounts(): {audio: number; haptic: number} {
-    return {audio: this.audioPulses, haptic: this.haptics ? this.haptics.pulsesEmitted : 0}
+  debugCounts(): {audio: number; haptic: number; flashes: number} {
+    return {
+      audio: this.audioPulses,
+      haptic: this.haptics ? this.haptics.pulsesEmitted : 0,
+      flashes: this.ui ? this.ui.debugFlashes() : 0,
+    }
   }
 
   private onStart(): void {
@@ -124,6 +128,11 @@ export class WalkGuideMain extends BaseScriptComponent {
     this.arriveTrack = requireAsset("../GeneratedSFX/guide_arrive.wav") as AudioTrackAsset
 
     this.haptics = new HapticPlayer()
+    this.haptics.setPulseListener((kind) => {
+      if (this.ui) {
+        this.ui.flashPulse(kind)
+      }
+    })
     this.pointer = new HandPointer()
     this.phoneInput = new PhoneInput(
       this.haptics.getController(),

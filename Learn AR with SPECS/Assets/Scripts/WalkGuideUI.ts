@@ -1,5 +1,11 @@
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
+import {HapticKind} from "./WalkGuideHaptics"
+
+const STATUS_TEXT_SIZE = 90
+const NOTICE_TEXT_SIZE = 56
+const CAPTION_TEXT_SIZE = 64
+const PULSE_FLASH_SECONDS = 0.12
 
 @component
 export class WalkGuideUI extends BaseScriptComponent {
@@ -18,14 +24,37 @@ export class WalkGuideUI extends BaseScriptComponent {
   @input
   noticeHost: SceneObject
 
+  @input
+  captionHost: SceneObject
+
+  @input
+  captionPanel: SceneObject
+
+  @input
+  pulseWeak: SceneObject
+
+  @input
+  pulseMedium: SceneObject
+
+  @input
+  pulseStrong: SceneObject
+
+  @input
+  pulseSuccess: SceneObject
+
   private statusText: Text | null = null
+  private captionText: Text | null = null
   private lastStatus: string = ""
+  private flashes: number = 0
+  private hideEvent: DelayedCallbackEvent | null = null
   private onStartStop: (() => void) | null = null
   private onCheckRoad: (() => void) | null = null
   private onMode: (() => void) | null = null
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.onStart())
+    this.hideEvent = this.createEvent("DelayedCallbackEvent")
+    this.hideEvent.bind(() => this.hidePulses())
   }
 
   setHandlers(onStartStop: () => void, onCheckRoad: () => void, onMode: () => void): void {
@@ -41,19 +70,70 @@ export class WalkGuideUI extends BaseScriptComponent {
     }
   }
 
+  setCaption(text: string): void {
+    if (this.captionText) {
+      this.captionText.text = text
+    }
+    if (this.captionPanel) {
+      this.captionPanel.enabled = text !== ""
+    }
+  }
+
+  flashPulse(kind: HapticKind): void {
+    this.flashes++
+    this.hidePulses()
+    const target = this.pulseFor(kind)
+    if (target) {
+      target.enabled = true
+    }
+    if (this.hideEvent) {
+      this.hideEvent.reset(PULSE_FLASH_SECONDS)
+    }
+  }
+
+  debugFlashes(): number {
+    return this.flashes
+  }
+
+  private pulseFor(kind: HapticKind): SceneObject | null {
+    if (kind === "high") {
+      return this.pulseStrong
+    }
+    if (kind === "medium") {
+      return this.pulseMedium
+    }
+    return kind === "success" ? this.pulseSuccess : this.pulseWeak
+  }
+
+  private hidePulses(): void {
+    for (const object of [this.pulseWeak, this.pulseMedium, this.pulseStrong, this.pulseSuccess]) {
+      if (object) {
+        object.enabled = false
+      }
+    }
+  }
+
   private onStart(): void {
     if (!this.startButtonHost || !this.checkButtonHost || !this.modeButtonHost || !this.statusHost || !this.noticeHost) {
       console.error("[WalkGuideUI] a host is not wired")
       return
     }
 
+    this.hidePulses()
+
     const noticeText = this.noticeHost.createComponent("Component.Text") as Text
-    noticeText.size = 36
+    noticeText.size = NOTICE_TEXT_SIZE
     noticeText.text = "Demo only. Do not use for real walking guidance."
 
     this.statusText = this.statusHost.createComponent("Component.Text") as Text
-    this.statusText.size = 64
+    this.statusText.size = STATUS_TEXT_SIZE
     this.statusText.text = ""
+
+    if (this.captionHost) {
+      this.captionText = this.captionHost.createComponent("Component.Text") as Text
+      this.captionText.size = CAPTION_TEXT_SIZE
+    }
+    this.setCaption("")
 
     const startButton = this.createButton(this.startButtonHost, "Start/Stop")
     startButton.onTriggerUp.add(() => {

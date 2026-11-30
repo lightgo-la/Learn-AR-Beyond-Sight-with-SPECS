@@ -33,6 +33,7 @@ interface PendingPulse {
 export class HapticPlayer {
   pulsesEmitted: number = 0
 
+  private pulseListener: ((kind: HapticKind) => void) | null = null
   private loggedAvailability: boolean = false
   private queue: PendingPulse[] = []
   private controller: MotionController | null = null
@@ -46,6 +47,10 @@ export class HapticPlayer {
       this.controller = null
       console.log("[Haptics] phone controller unavailable here (" + error + "); pulses are shown on the status card only")
     }
+  }
+
+  setPulseListener(listener: ((kind: HapticKind) => void) | null): void {
+    this.pulseListener = listener
   }
 
   getController(): MotionController | null {
@@ -81,6 +86,9 @@ export class HapticPlayer {
 
   private emit(pulse: PendingPulse): void {
     this.pulsesEmitted++
+    if (this.pulseListener) {
+      this.pulseListener(pulse.kind)
+    }
     if (!this.controller) {
       return
     }

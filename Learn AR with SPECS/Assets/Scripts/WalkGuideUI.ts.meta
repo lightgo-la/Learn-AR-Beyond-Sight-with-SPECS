@@ -29,9 +29,15 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    captionHost: false
+    captionPanel: false
     checkButtonHost: false
     modeButtonHost: false
     noticeHost: false
+    pulseMedium: false
+    pulseStrong: false
+    pulseSuccess: false
+    pulseWeak: false
     startButtonHost: false
     statusHost: false
   ScriptTypesHidden:
@@ -48,6 +54,12 @@
       modeButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       statusHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       noticeHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      captionHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      captionPanel: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      pulseWeak: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      pulseMedium: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      pulseStrong: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      pulseSuccess: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -57,3 +69,9 @@
     - // @input SceneObject modeButtonHost
     - // @input SceneObject statusHost
     - // @input SceneObject noticeHost
+    - // @input SceneObject captionHost
+    - // @input SceneObject captionPanel
+    - // @input SceneObject pulseWeak
+    - // @input SceneObject pulseMedium
+    - // @input SceneObject pulseStrong
+    - // @input SceneObject pulseSuccess
