@@ -14,19 +14,19 @@ export class WalkGuideHapticObstacleScenario extends Scenario {
 
     moveTo("ObstacleA", user.x + user.fx * 40, user.z + user.fz * 40)
     await sleep(500)
-    expect(statusText().includes("진동: 장애물 앞 (1회·강)")).toBe(true)
+    expect(statusText().includes("Haptic: obstacle ahead (1x, strong)")).toBe(true)
 
     moveTo("ObstacleA", user.x + user.fz * 80, user.z - user.fx * 80)
     await sleep(500)
-    expect(statusText().includes("진동: 장애물 왼쪽 (2회·중)")).toBe(true)
+    expect(statusText().includes("Haptic: obstacle left (2x, medium)")).toBe(true)
 
     moveTo("ObstacleA", user.x - user.fz * 130, user.z + user.fx * 130)
     await sleep(500)
-    expect(statusText().includes("진동: 장애물 오른쪽 (3회·약)")).toBe(true)
+    expect(statusText().includes("Haptic: obstacle right (3x, weak)")).toBe(true)
 
     moveTo("ObstacleA", user.x - user.fx * 1000, user.z - user.fz * 1000)
     await sleep(500)
-    expect(statusText().includes("진동: 장애물")).toBe(false)
-    expect(statusText().includes("진동: 맞는 길")).toBe(true)
+    expect(statusText().includes("Haptic: obstacle")).toBe(false)
+    expect(statusText().includes("Haptic: on course")).toBe(true)
   }
 }

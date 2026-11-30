@@ -38,15 +38,15 @@ export class WalkGuideTouchScenario extends Scenario {
     const main = walkGuideMain()
     main.onPhoneTap()
     await sleep(500)
-    expect(statusText().includes("맞는 길")).toBe(true)
+    expect(statusText().includes("On course")).toBe(true)
 
     main.onPhoneLongPress()
     await sleep(300)
-    expect(statusText().includes("알림: 진동만")).toBe(true)
+    expect(statusText().includes("Alerts: Haptic only")).toBe(true)
 
     main.onPhoneTap()
     await sleep(300)
-    expect(statusText().includes("맞는 길")).toBe(false)
-    expect(statusText().includes("알림: 진동만")).toBe(true)
+    expect(statusText().includes("On course")).toBe(false)
+    expect(statusText().includes("Alerts: Haptic only")).toBe(true)
   }
 }

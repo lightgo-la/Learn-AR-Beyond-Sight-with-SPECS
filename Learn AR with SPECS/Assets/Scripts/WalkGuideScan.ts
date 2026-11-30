@@ -29,12 +29,12 @@ export interface ScanBand {
 
 export function scanBand(distance: number): ScanBand {
   if (distance <= 100) {
-    return {label: "강", kind: "high", interval: 0.25}
+    return {label: "strong", kind: "high", interval: 0.25}
   }
   if (distance <= 200) {
-    return {label: "중", kind: "medium", interval: 0.4}
+    return {label: "medium", kind: "medium", interval: 0.4}
   }
-  return {label: "약", kind: "low", interval: 0.6}
+  return {label: "weak", kind: "low", interval: 0.6}
 }
 
 export function classifyScan(

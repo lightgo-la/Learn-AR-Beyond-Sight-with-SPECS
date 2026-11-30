@@ -1,7 +1,7 @@
 export type HapticKind = "tick" | "select" | "success" | "low" | "medium" | "high"
 export type Side = "ahead" | "left" | "right"
 
-export const SIDE_LABEL: {[side: string]: string} = {ahead: "앞", left: "왼쪽", right: "오른쪽"}
+export const SIDE_LABEL: {[side: string]: string} = {ahead: "ahead", left: "left", right: "right"}
 
 const AHEAD_COS = Math.cos((30 * Math.PI) / 180)
 

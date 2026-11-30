@@ -12,10 +12,10 @@ export class WalkGuideRestartScenario extends Scenario {
     const user = userFrame()
     moveTo("Target", user.x + user.fx * 70, user.z + user.fz * 70)
     await sleep(500)
-    expect(statusText().includes("도착했습니다")).toBe(true)
+    expect(statusText().includes("Arrived")).toBe(true)
 
     await pressButton("StartButtonHost")
     await sleep(500)
-    expect(statusText().includes("도착했습니다")).toBe(false)
+    expect(statusText().includes("Arrived")).toBe(false)
   }
 }

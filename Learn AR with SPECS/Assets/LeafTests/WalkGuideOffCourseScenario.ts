@@ -18,7 +18,7 @@ export class WalkGuideOffCourseScenario extends Scenario {
     moveTo("RouteStart", startX, startZ)
     moveTo("Target", startX + user.fx * 500, startZ + user.fz * 500)
     await sleep(500)
-    expect(statusText().includes("벗어남")).toBe(true)
+    expect(statusText().includes("Off course")).toBe(true)
     const hint = positionOf("RouteHint")
     expect(Math.abs(hint.x - startX) < 5).toBe(true)
     expect(Math.abs(hint.z - startZ) < 5).toBe(true)
@@ -26,6 +26,6 @@ export class WalkGuideOffCourseScenario extends Scenario {
     moveTo("RouteStart", user.x, user.z)
     moveTo("Target", user.x + user.fx * 500, user.z + user.fz * 500)
     await sleep(500)
-    expect(statusText().includes("맞는 길")).toBe(true)
+    expect(statusText().includes("On course")).toBe(true)
   }
 }

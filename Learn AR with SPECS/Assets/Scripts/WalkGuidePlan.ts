@@ -77,15 +77,15 @@ export function planGuidanceHaptic(
   if (nearest !== null) {
     const side = sideOf(forwardX, forwardZ, nearest.dx, nearest.dz)
     const count = pulseCount(side)
-    let band = "약"
+    let band = "weak"
     let kind: HapticKind = "low"
     let interval = 1.5
     if (nearest.distance <= HAPTIC_NEAR_CM) {
-      band = "강"
+      band = "strong"
       kind = "high"
       interval = 0.7
     } else if (nearest.distance <= HAPTIC_MID_CM) {
-      band = "중"
+      band = "medium"
       kind = "medium"
       interval = 1.0
     }
@@ -95,7 +95,7 @@ export function planGuidanceHaptic(
       count: count,
       duration: HAPTIC_OBSTACLE_DURATION,
       interval: interval,
-      label: "진동: 장애물 " + SIDE_LABEL[side] + " (" + count + "회·" + band + ")",
+      label: "Haptic: obstacle " + SIDE_LABEL[side] + " (" + count + "x, " + band + ")",
     }
   }
   if (!onCourse) {
@@ -108,7 +108,7 @@ export function planGuidanceHaptic(
       count: count,
       duration: HAPTIC_ROUTE_DURATION,
       interval: far ? 1.2 : 2.0,
-      label: "진동: 길은 " + SIDE_LABEL[side] + " (" + count + "회)",
+      label: "Haptic: route " + SIDE_LABEL[side] + " (" + count + "x)",
     }
   }
   return {
@@ -117,6 +117,6 @@ export function planGuidanceHaptic(
     count: 1,
     duration: HAPTIC_ROUTE_DURATION,
     interval: HAPTIC_ON_COURSE_INTERVAL,
-    label: "진동: 맞는 길 (1회·약)",
+    label: "Haptic: on course (1x, weak)",
   }
 }

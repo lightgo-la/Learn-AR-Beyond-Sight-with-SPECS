@@ -2,7 +2,7 @@
 
 A Spectacles (SPECS) Lens demo for **Learn AR with SPECS**: navigation cues for people with low vision that do not depend on looking at a screen.
 
-> 시각에 의존하지 않는 길 안내 신호를 다루는 SPECS 렌즈 데모입니다. **실제 보행 안내용이 아니며 데모입니다.**
+> **This is a demo. It is not a real walking aid and must not be used for real walking guidance.**
 
 ## Idea
 
@@ -19,9 +19,9 @@ Demo video plan: [`Learn AR with SPECS/devpost/video-script.md`](Learn%20AR%20wi
 
 | Control | Action |
 |---|---|
-| 안내 시작/멈춤 | Start or stop guidance |
-| 길 확인 | Shows the current road name (a hard-coded stand-in) |
-| 알림 방식 | Cycles both, vibration only, sound only |
+| Start/Stop | Start or stop guidance |
+| Check road | Shows the current road name (a hard-coded stand-in) |
+| Alert mode | Cycles Both, Haptic only, Sound only |
 | Phone tap / long press | Start-stop / change mode (needs a paired phone) |
 | Arm extended | Pointing scan (needs hand tracking) |
 
@@ -59,4 +59,8 @@ The icon source is `Learn AR with SPECS/devpost/lens-icon.png`. Lens Studio keep
 ## Notes
 
 - Vibration is requested from a paired phone through `MotionController.invokeHaptic`. Glasses have no vibration motor.
-- No license has been chosen yet.
+## License
+
+The code, tests, sounds, icon and documents written for this project are released under the [MIT License](LICENSE).
+
+The Lens Studio packages (`Learn AR with SPECS/Packages/`), the LEAF plugin (`Learn AR with SPECS/Plugins/`) and the template assets (for example `Echopark.hdr`) come from Snap and Lens Studio. They are not covered by this project's MIT license and keep their own licenses and terms. Check those terms before reusing or redistributing them.

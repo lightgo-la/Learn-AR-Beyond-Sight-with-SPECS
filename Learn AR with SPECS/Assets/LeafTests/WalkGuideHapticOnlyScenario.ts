@@ -15,8 +15,8 @@ export class WalkGuideHapticOnlyScenario extends Scenario {
     moveTo("ObstacleA", user.x + user.fx * 40, user.z + user.fz * 40)
     await sleep(1500)
 
-    expect(statusText().includes("알림: 진동만")).toBe(true)
-    expect(statusText().includes("진동: 장애물 앞 (1회·강)")).toBe(true)
+    expect(statusText().includes("Alerts: Haptic only")).toBe(true)
+    expect(statusText().includes("Haptic: obstacle ahead (1x, strong)")).toBe(true)
     expect(audioTrackAssigned("ObstacleA")).toBe(false)
     expect(audioTrackAssigned("Target")).toBe(false)
   }

@@ -2,111 +2,110 @@
 status: approved
 ---
 
-# Design brief: Walk Guide (default name)
+# Design brief: Walk Guide
 
 ## The one spatial moment
-혼자 길을 걷고 있을 때, Lens가 지금 어느 길에 있는지 대략 파악하고 원하는 길에 맞게 가고 있는지 알려준다. 방향과 거리는 진동 패턴으로 전달해 청각 부하를 줄이고, 소리는 보조로만 쓴다. 맞는 길이면 약한 진동이 가끔 한 번 울린다. 길에서 벗어나면 되돌아갈 방향을 진동 횟수로 알려준다. 앞에 장애물이나 위험 요소가 가까워지면 방향은 진동 횟수로, 거리는 진동 세기와 반복 속도로 알려준다. 사용자가 바라보는 쪽에 장애물이 있으면 상태 카드에 거리가 나타난다.
+A person is walking alone. The Lens works out roughly which road they are on and tells them whether they are following the route they want. Direction and distance are carried by vibration patterns to reduce auditory load, and sound is only a secondary channel. On course, a soft pulse fires once in a while. Off course, the number of pulses tells them which way to turn back. When an obstacle or hazard gets close, the pulse count gives its direction, and the strength and repeat rate give its distance. If the obstacle is where the user is looking, the status card also shows its distance.
 
 ## Why it belongs on glasses
-- Uses: 소리가 실제 방향에 놓인다 (draws in the world). 손과 눈을 자유롭게 둔 채 걸을 수 있다 (leaves your body free). 사용자가 바라보는 방향이 곧 입력이 된다 (shares your view). (default)
-- Why it's better than the phone or laptop version: 휴대폰은 화면을 봐야 해서 걷는 동안 눈과 손이 묶인다. 안경은 바라보는 방향을 입력으로 쓰고, 방향과 거리는 진동으로 전달하므로 화면도 소리도 계속 신경 쓰지 않아도 된다. (default)
-- 진동은 안경이 아니라 페어링된 휴대폰(Mobile Controller)이 낸다. 안경에는 진동 모터가 없어서 `MotionController.invokeHaptic`으로 휴대폰에 요청한다. 휴대폰을 주머니나 손에 둔다고 가정한다. (default)
+- Uses: spatial sound is placed in the real direction (draws in the world). The user can walk with hands and eyes free (leaves your body free). The direction the user looks is itself an input (shares your view). (default)
+- Why it's better than the phone or laptop version: a phone needs the screen, which ties up eyes and hands while walking. The glasses use the gaze direction as input and carry direction and distance by vibration, so the user does not have to keep attending to a screen or to sound. (default)
+- Vibration comes from a paired phone (Mobile Controller), not from the glasses. The glasses have no vibration motor, so the Lens asks the phone through `MotionController.invokeHaptic`. We assume the phone is in a pocket or in hand. (default)
 
 ## Product or overlay
 - Type: overlay. It responds to the real road and the real obstacles in front of the user.
-- What the real version would sense: 현재 위치와 걷고 있는 길, 목적지 방향, 카메라 영상으로 본 장애물과 위험 요소, 사용자가 바라보는 방향. (default)
+- What the real version would sense: the current position and the road being walked, the destination direction, obstacles and hazards seen by the camera, and the direction the user is looking. (default)
 - Stand-in for the preview:
-  - 실제 길: "길 확인" 버튼을 누르면 정해 둔 길 이름이 나타난다 (하드코딩 값). 가상 경로(바닥 선)를 사용한다. (default)
-  - 장애물과 위험 요소: 경로 위에 가상 오브젝트(박스, 구멍 표시 등)를 둔다. 카메라로 실제 장애물을 인식하는 대신, 가상 오브젝트와의 거리로 "인식"한 것으로 본다. (default)
-  - 시선 공유: 프리뷰의 시점(오른쪽 드래그 또는 Shift 누른 채 이동)을 사용자의 시선으로 본다. (default)
-  - 진동: 프리뷰에는 휴대폰 컨트롤러가 없어서 실제 진동은 나가지 않는다. 대신 어떤 진동 패턴을 내보내는지 상태 카드에 "진동: …" 한 줄로 표시한다. 이 줄이 프리뷰용 흉내이며 기기에서는 진동이 실제로 나간다. (default)
-  - 인식 이후의 진동 패턴, 소리, 거리 표시, 방향 안내는 실제 동작으로 만든다.
+  - Real road: pressing "Check road" shows a fixed road name (a hard-coded value). A virtual route (a line on the floor) is used. (default)
+  - Obstacles and hazards: virtual objects (boxes) are placed along the route. Instead of recognizing real obstacles with the camera, an obstacle counts as "recognized" by its distance to the virtual object. (default)
+  - Gaze sharing: the preview view (right-drag, or move while holding Shift) is treated as the user's gaze. (default)
+  - Vibration: the preview has no phone controller, so no real vibration is sent. Instead the status card shows a "Haptic: ..." line with the pattern the Lens would send. That line is the preview stand-in. On a device the vibration is really sent. (default)
+  - Everything after recognition (vibration patterns, sound, distance display, direction cues) is real behavior.
 
 ## Where things live
-- Where the user is looking during the main task: 발 앞 길과 정면. (default)
-- Status card: 사용자 앞 약 100 cm, 눈높이보다 조금 아래. 안내 중에는 "맞는 길 / 벗어남", 현재 길 이름(길 확인 후), 시선 방향 장애물, 진동·스캔 줄(프리뷰용 흉내), 알림 방식(바꾼 뒤)을 줄 단위로 보여준다. 4줄까지 늘어도 겹치지 않는 것을 확인했다. (default)
-- Demo notice: 상태 카드 위에 "데모용입니다. 실제 보행 안내에 사용하지 마세요."가 항상 보인다.
-- Buttons: 시작/멈춤과 길 확인은 위쪽 좌우, 알림 방식은 그 아래 중앙. 사용자 앞 약 60 cm. (default)
-- Sound direction: 남겨 둔 소리(벗어남, 장애물, 도착)는 되돌아갈 방향·장애물 방향·목적지에서 들리도록 공간 음향으로 위치를 준다. (default)
-- Start/stop and "길 확인" buttons: 팔을 낮게 둔 채 누를 수 있는 위치, 사용자 앞 약 60 cm. (default)
+- Where the user is looking during the main task: the road at their feet and straight ahead. (default)
+- Status card: about 100 cm in front of the user, slightly below eye level. While guiding it shows, line by line: "On course" or "Off course: return to the route", the road name (after "Check road"), the obstacle in the gaze direction, the haptic and scan lines (preview stand-in), and the alert mode (after it has been changed). We checked that it does not overlap even at 4 lines. (default)
+- Demo notice: "Demo only. Do not use for real walking guidance." is always shown above the status card.
+- Buttons: "Start/Stop" and "Check road" at the top left and right, "Alert mode" below them in the center. About 60 cm in front of the user, reachable with the arm low. (default)
+- Sound direction: the sounds that remain (off course, obstacle, arrival) are spatialized so they come from the direction to turn back, from the obstacle, and from the destination. (default)
 
 ## Hands and input
-- Pinch: "안내 시작 / 멈춤" 큰 버튼 1개. (default)
-- Pinch: "길 확인" 큰 버튼 1개 (프리뷰용 흉내). (default)
-- Pinch: "알림 방식" 큰 버튼 1개. 누를 때마다 둘 다 → 진동만 → 소리만 → 둘 다 순으로 바뀌고 상태 카드에 "알림: …"이 표시된다. 기본은 둘 다다. (default)
-- 휴대폰 터치(시각에 의존하지 않는 입력, default): 휴대폰 화면 아무 곳이나 짧게 탭하면 안내 시작/멈춤, 0.8초 이상 길게 누르면 알림 방식 전환. 멈춤은 약한 진동 1회, 알림 방식 전환은 모드 번호만큼(둘 다 1, 진동만 2, 소리만 3회) 진동으로 확인해 준다. 허공의 버튼을 찾을 필요가 없다.
-- 팔 가리키기 탐색(default): 팔을 앞으로 30 cm 이상 뻗으면 머리에서 검지 끝으로 향하는 수평 방향을 "팔이 가리키는 방향"으로 읽는다. 지팡이를 휘두르듯 팔을 좌우로 움직여 방향을 확인한다.
-  - 가리킨 방향 ±15° 안에 300 cm 이내 장애물이 있으면 거리별로 진동한다. 100 cm 이내 강(0.25초 간격), 200 cm 이내 중(0.4초), 300 cm 이내 약(0.6초).
-  - 장애물이 없고 가리킨 방향이 경로 진행 방향(현재 위치에서 경로 150 cm 앞)과 ±15° 안에서 맞으면 성공 패턴 진동 1회를 1초마다 낸다. "이쪽으로 가면 된다"는 신호다.
-  - 그 밖의 방향은 무음이다(청각·촉각 부하를 줄임). 50 cm 이내 장애물의 긴급 경고는 탐색보다 우선한다.
-  - 소리만 모드에서는 같은 정보를 소리로 낸다(장애물 소리, 경로 방향 맞춤 시 맞는 길 신호음).
-  - 상태 카드에는 "스캔: 장애물 약 N m (강/중/약)", "스캔: 길 방향 (확인 진동)", "스캔: 없음"이 표시된다(프리뷰용 흉내).
-  - 진동만: 소리를 모두 끈다. 소리만: 진동을 모두 끄고, 맞는 길 신호음을 3초마다 다시 켠다(휴대폰 없는 사용자도 맞는 길을 확인할 수 있게).
-- 시선 공유는 손 입력 없이 바라보는 것만으로 동작한다. (default)
+- Pinch: one big "Start/Stop" button. (default)
+- Pinch: one big "Check road" button (preview stand-in). (default)
+- Pinch: one big "Alert mode" button. Each press cycles Both, Haptic only, Sound only, then Both again, and the status card shows "Alerts: ...". The default is Both. (default)
+- Phone touch (an input that does not depend on sight, default): a short tap anywhere on the phone screen starts or stops guidance, and a press of 0.8 s or more changes the alert mode. Stopping is confirmed by one soft pulse. A mode change is confirmed by as many pulses as the mode number (Both 1, Haptic only 2, Sound only 3). The user never has to find a button in mid-air.
+- Arm pointing scan (default): when the arm is extended 30 cm or more in front, the horizontal direction from the head to the index fingertip is read as "the direction the arm points". The user checks directions by moving the arm left and right like a cane sweep.
+  - If an obstacle within 300 cm lies inside +/-15 degrees of the pointed direction, the Lens vibrates by distance: within 100 cm strong (0.25 s interval), within 200 cm medium (0.4 s), within 300 cm weak (0.6 s).
+  - If there is no obstacle and the pointed direction matches the route direction (the point 150 cm ahead along the route from the current position) within +/-15 degrees, it sends one success-pattern pulse every second. This means "walking this way is right".
+  - Every other direction is silent (this lowers auditory and tactile load). The urgent warning for an obstacle within 50 cm takes priority over the scan.
+  - In Sound only mode the same information is given by sound (the obstacle sound, and the on-course tone when the arm points along the route).
+  - The status card shows "Scan: obstacle about N m (strong/medium/weak)", "Scan: route direction (confirm pulse)" or "Scan: clear" (preview stand-in).
+  - Haptic only turns all sound off. Sound only turns all vibration off and brings back the on-course tone every 3 seconds (so a user without a phone can still confirm the route).
+- Gaze sharing works just by looking, with no hand input. (default)
 - Targets are big and highlight when aimed at.
 - Voice: none.
 
 ## When things show
-- Status card: 안내 중에는 현재 상태를 보여준다. 안내를 멈추면 상태 줄은 사라지고 길 확인과 알림 방식 줄만 남는다. "도착했습니다"는 다음 동작까지 남는다.
-- 진동 패턴(주 채널, 모두 default):
-  - 방향은 펄스 횟수로 구분한다. 앞 1회, 왼쪽 2회, 오른쪽 3회. 앞은 진행 방향 기준 ±30° 이내다.
-  - 우선순위는 장애물 > 길 이탈 > 맞는 길이다. 우선순위가 바뀌면 진행 중이던 패턴을 끊고 새 패턴을 바로 낸다.
-  - 장애물(150 cm 이내): 거리로 세기와 반복 간격이 정해진다. 50 cm 이내 강(VibrationHigh, 0.7초 간격), 100 cm 이내 중(VibrationMedium, 1.0초), 150 cm 이내 약(VibrationLow, 1.5초). 방향은 위 횟수 규칙을 따른다.
-  - 길 이탈: 되돌아갈 길이 있는 쪽을 위 횟수 규칙으로 알린다. 약한 Tick 펄스이며 150 cm 넘게 벗어나면 1.2초, 그 이하는 2.0초 간격이다.
-  - 맞는 길: Select 펄스 1회를 3초마다 낸다.
-  - 도착: Success 패턴 1회.
-  - 시선 밖 장애물도 진동으로 알린다.
-  - 휴대폰 진동 연결이 없을 때의 자동 대체: 알림 방식이 "둘 다"인데 휴대폰 컨트롤러를 쓸 수 없으면 소리 우선 동작으로 바뀐다. 맞는 길 신호음을 3초마다 내고, 장애물 경고음은 150 cm까지 넓히고, 팔 탐색 결과도 소리로 낸다. 상태 카드에 "진동 없음: 소리로 대체"가 표시된다. 휴대폰이 중간에 끊겨도 같은 규칙이 적용된다. 이전에는 휴대폰이 없으면 맞는 길 신호가 아예 없었다.
-- 소리(보조 채널, 청각 부하를 줄이도록 최소화):
-  - 맞는 길 소리는 없앤다. 조용하면 맞는 길이다.
-  - 벗어남 소리: 길에서 벗어난 동안 1.2초 간격으로 되돌아갈 방향에서 들린다. (기존 0.35초에서 늦춤)
-  - 장애물 경고음: 100 cm 이내로 가까워졌을 때만 울린다. 소리는 장애물 방향에서 들린다. (150 cm에서 100 cm로 줄임)
-  - 도착 소리: 목적지에 도착하면 짧게 올라가는 소리 한 번, 그리고 안내가 멈춘다.
-- 사용자가 장애물을 바라보면 상태 카드에 "앞에 장애물: 약 N m" 한 줄이 나타난다. (default)
-- If something needs attention out of view: 진동 (시선 밖 장애물은 진동 횟수로 방향을 알린다). (default)
+- Status card: while guiding it shows the current state. When guidance stops, the state lines disappear and only the road and alert-mode lines remain. "Arrived" stays until the next action.
+- Vibration patterns (primary channel, all default):
+  - Direction is told by pulse count: ahead 1, left 2, right 3. "Ahead" means within +/-30 degrees of the walking direction.
+  - Priority is obstacle > off course > on course. When the priority changes, the pattern in progress is cut off and the new pattern starts right away.
+  - Obstacle (within 150 cm): distance sets strength and repeat interval. Within 50 cm strong (VibrationHigh, 0.7 s interval), within 100 cm medium (VibrationMedium, 1.0 s), within 150 cm weak (VibrationLow, 1.5 s). Direction follows the count rule above.
+  - Off course: the side where the route lies is told with the count rule above, using a soft Tick pulse. The interval is 1.2 s when more than 150 cm off, otherwise 2.0 s.
+  - On course: one Select pulse every 3 seconds.
+  - Arrival: one Success pattern.
+  - Obstacles outside the gaze are also announced by vibration.
+  - Automatic fallback without a phone link: if the alert mode is "Both" but the phone controller cannot be used, the Lens switches to sound-first behavior. It plays the on-course tone every 3 seconds, widens the obstacle warning sound to 150 cm, and gives the arm-scan result by sound as well. The status card shows "No haptic link: using sound". The same rule applies if the phone drops out mid-session. Before this rule, a user without a phone received no on-course signal at all.
+- Sound (secondary channel, kept to a minimum to reduce auditory load):
+  - The on-course sound is removed. Quiet means on course.
+  - Off-course sound: while off the route, it plays every 1.2 s from the direction to turn back. (slowed from 0.35 s)
+  - Obstacle warning sound: it plays only when within 100 cm, from the obstacle's direction. (reduced from 150 cm to 100 cm)
+  - Arrival sound: one short rising tone on arrival, and then guidance stops.
+- When the user looks at an obstacle, one line "Obstacle ahead: about N m" appears on the status card. (default)
+- If something needs attention out of view: vibration (obstacles outside the gaze are signaled by the pulse count for direction). (default)
 
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
-1. "안내 시작" 버튼을 클릭(pinch)하면 상태 카드가 나타나고 "진동: 맞는 길 (1회·약)"이 표시된다. 맞는 길 소리는 나지 않는다.
-2. WASD로 가상 경로에서 벗어나 걸으면, 되돌아갈 방향에서 벗어남 소리가 들리고 상태 카드에 "진동: 길은 오른쪽 (3회)" 또는 "왼쪽 (2회)"가 표시된다.
-3. 다시 가상 경로 위로 돌아오면 벗어남 소리가 멈추고 "진동: 맞는 길"로 돌아간다.
-4. 가상 장애물이 앞 40 cm면 "진동: 장애물 앞 (1회·강)", 왼쪽 80 cm면 "장애물 왼쪽 (2회·중)", 오른쪽 130 cm면 "장애물 오른쪽 (3회·약)"이 표시된다. 100 cm 이내에서만 장애물 경고음이 울린다.
-5. 프리뷰 시점을 장애물 쪽으로 돌리면 상태 카드에 "앞에 장애물: 약 N m"가 나타나고, 다른 쪽으로 돌리면 사라진다.
-6. 목적지에 도착하면 도착 소리가 한 번 울리고 안내가 멈춘다.
-7. "길 확인" 버튼을 누르면 상태 카드에 현재 길 이름(가상)이 나타난다.
-8. "안내 멈춤"을 누르면 상태 카드와 모든 소리와 진동 예약이 멈춘다.
-9. (기기에서만 확인 가능) 휴대폰이 연결되어 있으면 위 패턴이 실제로 진동으로 나간다. 프리뷰에서는 확인할 수 없다.
-10. "알림 방식" 버튼으로 모드를 바꾸면 상태 카드에 "알림: 진동만 / 소리만 / 둘 다"가 표시된다. 진동만이면 소리가 나지 않고, 소리만이면 "진동:" 줄이 없고 맞는 길 신호음과 장애물 경고음이 난다.
-11. 손을 정면으로 뻗고 정면 150 cm에 가상 장애물이 있으면 "스캔: 장애물 약 1.5 m (중)"이 표시된다. 장애물이 정면에서 20° 옆에 있으면 손이 정면일 때는 "스캔: 길 방향", 손을 그쪽으로 움직이면 "스캔: 장애물"로 바뀐다. 손을 내리면 스캔 줄이 사라진다.
-12. (기기에서만 확인 가능) 휴대폰 탭, 길게 누르기와 팔 탐색 진동이 실제로 동작한다.
-13. 휴대폰 진동 연결이 없으면(프리뷰 포함) 알림 방식 "둘 다"에서 맞는 길 신호음이 소리로 나가고 상태 카드에 "진동 없음: 소리로 대체"가 표시된다. "진동만"으로 바꾸면 이 표시가 사라진다.
+1. Clicking (pinching) "Start/Stop" shows the status card with "Haptic: on course (1x, weak)". No on-course sound plays.
+2. Walking off the virtual route with WASD plays the off-course sound from the direction to turn back, and the status card shows "Haptic: route right (3x)" or "Haptic: route left (2x)".
+3. Returning to the virtual route stops the off-course sound and goes back to "Haptic: on course".
+4. With a virtual obstacle 40 cm ahead the card shows "Haptic: obstacle ahead (1x, strong)", at 80 cm to the left "Haptic: obstacle left (2x, medium)", and at 130 cm to the right "Haptic: obstacle right (3x, weak)". The obstacle warning sound plays only within 100 cm.
+5. Turning the preview view toward an obstacle shows "Obstacle ahead: about N m" on the status card, and turning away removes it.
+6. Arriving at the destination plays the arrival sound once and stops guidance.
+7. Pressing "Check road" shows the current road name (virtual) on the status card.
+8. Pressing "Start/Stop" while guiding stops the status lines, all sounds and any queued vibration.
+9. (Device only) With a phone connected, the patterns above are really sent as vibration. This cannot be checked in the preview.
+10. "Alert mode" changes the mode and the card shows "Alerts: Haptic only / Sound only / Both". In Haptic only no sound plays. In Sound only there is no "Haptic:" line, and the on-course tone and obstacle warning sound play.
+11. With the hand extended straight ahead and a virtual obstacle 150 cm ahead, the card shows "Scan: obstacle about 1.5 m (medium)". With the obstacle 20 degrees to the side, a straight hand gives "Scan: route direction", and moving the hand toward it changes this to "Scan: obstacle". Lowering the hand removes the scan line.
+12. (Device only) Phone tap, long press and arm-scan vibration really work.
+13. With no phone vibration link (including in the preview), in alert mode "Both" the on-course tone plays by sound and the card shows "No haptic link: using sound". Switching to "Haptic only" removes that line.
 
 ## Out of scope
-- 카메라 영상으로 실제 장애물을 인식하는 것 (프리뷰에서 확인 불가. 가상 오브젝트로 흉내)
-- 실제 위치 기반 경로와 실제 길 인식 (프리뷰에서 불가. 흉내로만 표현)
-- 실내 길 안내
-- 음성 명령
-- 사람 인식, 얼굴 인식, 사람 기록, 추적 (default)
-- 여러 목적지 저장, 이전 경로 기억
-- 장애물과 위험 요소의 종류 구분 (default: 같은 경고음으로 처리)
-- 안경 자체 진동, 진동 세기의 연속 제어, 안경 없이 휴대폰만 쓰는 모드 (default)
+- Recognizing real obstacles from camera video (cannot be checked in the preview; stood in by virtual objects)
+- A real location-based route and real road recognition (not possible in the preview; shown by stand-ins only)
+- Indoor guidance
+- Voice commands
+- Recognizing, identifying, recording or following people, including faces (default)
+- Saving several destinations, remembering earlier routes
+- Telling obstacle and hazard types apart (default: the same warning is used)
+- Vibration on the glasses themselves, continuous control of vibration strength, a phone-only mode without glasses (default)
 
 ## Risks and open questions
-- 안전: 이 Lens는 실제 보행을 돕는 안전 도구가 아니라 데모용이다. 실제 길에서 사용하지 않는다는 문구를 Lens 안과 문서에 명시한다. (default)
-- 학습자가 정한 것: 장애물 인식과 카메라 시선 공유를 이번 버전에 포함한다. 프리뷰에서는 가상 오브젝트와 프리뷰 시점으로 흉내 낸다.
-- Feel unproven: 실제 카메라로 장애물을 얼마나 정확히 인식하는지, 실외 소음 속에서 소리가 들리는지, 공간 음향의 방향 감각이 맞는지는 실제 기기에서만 확인할 수 있다.
-- Scope 위험: 기능이 한 번에 늘었다. 빌드는 흐름(시작, 맞는 길, 벗어남, 도착)을 먼저 완성하고, 장애물을 그다음에 추가한다.
-- 소리 값(간격, 높이, 음색)과 거리 값(150 cm, 상태 카드 위치)은 기본값이며 조정할 수 있다.
-- 진동(설계 변경, 학습자 지시): 방향과 거리를 진동으로 전달해 청각 부하를 줄이는 방향으로 바꿨다. 이 부분의 한계는 다음과 같다.
-  - 프리뷰에서는 진동이 나가지 않는다. 프리뷰 로그에서 컨트롤러 객체는 생성되지만 `controller available = false`였다. 그래서 완료 기준 9번은 프리뷰로 확인할 수 없고, 테스트는 "어떤 패턴을 내보내기로 결정했는지"(상태 카드의 진동 줄)만 검증한다.
-  - 진동은 페어링된 휴대폰에서 난다. 안경 자체에는 진동이 없고, 휴대폰이 없으면 진동 안내는 동작하지 않는다.
-  - 진동 API는 프리셋(Tick, Select, Success, Error, VibrationLow/Medium/High)과 지속 시간만 고를 수 있다. 세기를 연속으로 바꿀 수 없어서 거리는 3단계 세기와 반복 간격으로 근사한다.
-  - 횟수 규칙(1·2·3회)이 걷는 중에 구분되는지, 펄스 간격 0.18초가 휴대폰에서 분리되어 느껴지는지는 실제로 느껴 봐야 안다. feel unproven.
-  - 소리를 줄이면 휴대폰이 없는 사용자가 맞는 길 신호를 받지 못하는 문제는 "알림 방식" 버튼으로 해결했다. 소리만 모드에서는 맞는 길 신호음이 다시 켜진다. 다만 모드를 바꾸려면 버튼을 눌러야 하므로, 시각장애인이 직접 바꾸기 어렵다는 점은 남아 있다. 음성이나 휴대폰 쪽 설정으로 바꾸는 방법은 이번 범위 밖이다.
-  - 팔 탐색의 한계: 안경의 손 추적은 안경 카메라 시야 안에서만 되므로 팔을 시야 밖으로 크게 벌리면 추적이 끊긴다. 지팡이처럼 넓게 휘두르는 동작에는 시야가 좁을 수 있다. 휴대폰 방향 센서를 쓰면 이 제한이 없지만 휴대폰의 가리키는 축 정의를 확인하지 못해 이번에는 넣지 않았다.
-  - 팔 탐색 검증 범위: 프리뷰의 시뮬레이션 손은 옆으로 약 12°까지만 움직인다. 그래서 각도 판정은 순수 함수 단위 테스트로 검증하고, 손 입력은 "정면과 약간 옆" 변화만 시뮬레이션으로 확인했다. 팔을 넓게 휘두르는 실제 동작과 추적 끊김은 검증하지 못했다.
-  - 휴대폰 터치 입력은 컨트롤러가 없는 프리뷰에서 동작하지 않는다. 탭/길게 누르기 판정 로직(단위 테스트)과 그 뒤의 핸들러 흐름만 검증했다. 실제 터치 이벤트 수신은 기기에서만 확인할 수 있다.
-  - 방향 코드를 횟수(1·2·3회)로 할지 길이로 할지는 실제로 느껴 본 뒤 정한다. 지금은 횟수 방식이다.
+- Safety: this Lens is a demo, not a safety tool for real walking. The notice that it must not be used on a real road is shown in the Lens and in this document. (default)
+- Chosen by the learner: obstacle recognition and camera gaze sharing are in this version. In the preview they are stood in by virtual objects and the preview view.
+- Feel unproven: how accurately real camera recognition would find obstacles, whether sound can be heard in outdoor noise, and whether the spatial sound direction feels right can only be checked on a real device.
+- Scope risk: features grew all at once. Finish the flow first (start, on course, off course, arrival) and add obstacles after that.
+- Sound values (interval, pitch, timbre) and distance values (150 cm, status card position) are defaults and can be tuned.
+- Vibration (design change, requested by the learner): direction and distance are now carried by vibration to reduce auditory load. The limits are:
+  - No vibration is sent in the preview. In the preview log the controller object is created but `controller available = false`. So done criterion 9 cannot be checked in the preview, and the tests only check "which pattern the Lens decided to send" (the haptic line on the status card).
+  - Vibration comes from the paired phone. The glasses themselves do not vibrate, and without a phone the vibration guidance does not work.
+  - The vibration API only lets us pick a preset (Tick, Select, Success, Error, VibrationLow/Medium/High) and a duration. Strength cannot vary continuously, so distance is approximated by three strength levels and the repeat interval.
+  - Whether the count rule (1, 2 or 3 pulses) can be told apart while walking, and whether a 0.18 s pulse gap feels separate on a phone, can only be learned by feeling it. Feel unproven.
+  - The problem that quieter sound leaves a user without a phone with no on-course signal is solved by the "Alert mode" button, and in Sound only mode the on-course tone comes back. A blind user still has to press a button to change the mode, which is hard. Changing it by voice or from the phone is out of scope for this version.
+  - Arm scan limit: hand tracking on the glasses only works inside the glasses' camera view, so the hand is lost when the arm swings far outside it. A cane-like wide sweep may exceed the field of view. A phone orientation sensor would not have this limit, but we could not confirm which axis of the phone points forward, so it was not added.
+  - Arm scan verification range: the simulated hand in the preview only moves about 12 degrees sideways. The angle test is therefore covered by pure-function unit tests, and hand input was only verified for a change between "straight ahead" and "slightly to the side" in simulation. Real wide arm sweeps and tracking loss were not verified.
+  - Phone touch input does not work in the preview because there is no controller. Only the tap and long-press classification (unit tests) and the handler flow after it were verified. Receiving real touch events can only be checked on a device.
+  - Whether the direction code should use counts (1, 2, 3 pulses) or lengths will be decided after it has been felt for real. For now it uses counts.
 
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.

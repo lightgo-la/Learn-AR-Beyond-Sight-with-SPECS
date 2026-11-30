@@ -14,11 +14,11 @@ export class WalkGuideObstacleScenario extends Scenario {
 
     moveTo("ObstacleA", user.x + user.fx * 80, user.z + user.fz * 80)
     await sleep(500)
-    expect(statusText().includes("앞에 장애물")).toBe(true)
+    expect(statusText().includes("Obstacle ahead")).toBe(true)
     expect(audioTrackAssigned("ObstacleA")).toBe(true)
 
     moveTo("ObstacleA", user.x - user.fz * 200, user.z + user.fx * 200)
     await sleep(500)
-    expect(statusText().includes("앞에 장애물")).toBe(false)
+    expect(statusText().includes("Obstacle ahead")).toBe(false)
   }
 }

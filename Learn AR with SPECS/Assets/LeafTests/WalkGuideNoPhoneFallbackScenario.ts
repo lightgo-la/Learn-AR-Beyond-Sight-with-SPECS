@@ -10,12 +10,12 @@ export class WalkGuideNoPhoneFallbackScenario extends Scenario {
     await pressButton("StartButtonHost")
     await sleep(800)
 
-    expect(statusText().includes("진동 없음: 소리로 대체")).toBe(true)
+    expect(statusText().includes("No haptic link: using sound")).toBe(true)
     expect(audioTrackAssigned("Target")).toBe(true)
 
     await pressButton("ModeButtonHost")
     await sleep(500)
-    expect(statusText().includes("알림: 진동만")).toBe(true)
-    expect(statusText().includes("진동 없음")).toBe(false)
+    expect(statusText().includes("Alerts: Haptic only")).toBe(true)
+    expect(statusText().includes("No haptic link")).toBe(false)
   }
 }

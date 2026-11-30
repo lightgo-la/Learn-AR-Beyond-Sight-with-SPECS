@@ -27,8 +27,8 @@ export class WalkGuideArmScanScenario extends Scenario {
     await right.hand.makeGesture("neutral")
     await right.hand.setScreenPosition(new vec2(0.5, 0.5), 50)
     await sleep(800)
-    expect(statusText().includes("스캔: 장애물")).toBe(true)
-    expect(statusText().includes("(중)")).toBe(true)
+    expect(statusText().includes("Scan: obstacle")).toBe(true)
+    expect(statusText().includes("(medium)")).toBe(true)
 
     moveTo(
       "ObstacleA",
@@ -36,15 +36,15 @@ export class WalkGuideArmScanScenario extends Scenario {
       user.z + user.fz * 150 * cos + rightZ * 150 * sin,
     )
     await sleep(700)
-    expect(statusText().includes("스캔: 길 방향")).toBe(true)
-    expect(statusText().includes("스캔: 장애물")).toBe(false)
+    expect(statusText().includes("Scan: route direction")).toBe(true)
+    expect(statusText().includes("Scan: obstacle")).toBe(false)
 
     await right.hand.setScreenPosition(new vec2(0.97, 0.5), 50)
     await sleep(800)
-    expect(statusText().includes("스캔: 장애물")).toBe(true)
+    expect(statusText().includes("Scan: obstacle")).toBe(true)
 
     await right.hand.hide()
     await sleep(600)
-    expect(statusText().includes("스캔:")).toBe(false)
+    expect(statusText().includes("Scan:")).toBe(false)
   }
 }

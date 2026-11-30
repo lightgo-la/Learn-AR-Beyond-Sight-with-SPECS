@@ -211,14 +211,14 @@ export class WalkGuideMain extends BaseScriptComponent {
   private arrive(): void {
     this.guiding = false
     this.stopAllAudio()
-    const lines = ["도착했습니다"]
+    const lines = ["Arrived"]
     if (audioActive(this.mode)) {
       this.pulse(this.targetAudio, this.arriveTrack)
     }
     if (hapticActive(this.mode) && this.haptics) {
       this.haptics.cancel()
       this.haptics.play("success", 1, getTime(), 0.3, HAPTIC_SPACING)
-      lines.push("진동: 도착 (성공 패턴)")
+      lines.push("Haptic: arrival (success pattern)")
     }
     this.showStatus(lines)
   }
@@ -233,7 +233,7 @@ export class WalkGuideMain extends BaseScriptComponent {
   private idleLines(): string[] {
     const lines: string[] = []
     if (this.roadChecked) {
-      lines.push("현재 길: " + ROAD_NAME)
+      lines.push("Road: " + ROAD_NAME)
     }
     if (this.modeTouched) {
       lines.push(this.modeLine())
@@ -242,7 +242,7 @@ export class WalkGuideMain extends BaseScriptComponent {
   }
 
   private modeLine(): string {
-    return "알림: " + MODE_LABEL[this.mode]
+    return "Alerts: " + MODE_LABEL[this.mode]
   }
 
   private showStatus(lines: string[]): void {
@@ -298,9 +298,9 @@ export class WalkGuideMain extends BaseScriptComponent {
     const reachable = this.haptics !== null && this.haptics.isReachable()
     const sound = soundFirst(this.mode, reachable)
 
-    const lines: string[] = [onCourse ? "맞는 길" : "벗어남: 길로 되돌아오세요"]
+    const lines: string[] = [onCourse ? "On course" : "Off course: return to the route"]
     if (this.roadChecked) {
-      lines.push("현재 길: " + ROAD_NAME)
+      lines.push("Road: " + ROAD_NAME)
     }
 
     this.updateRouteAudio(onCourse, route, start.y, sound, now)
@@ -314,7 +314,7 @@ export class WalkGuideMain extends BaseScriptComponent {
 
     const gazed = gazedDistance(readings, forward.x, forward.z)
     if (gazed !== null) {
-      lines.push("앞에 장애물: 약 " + Math.round(gazed / 10) / 10 + " m")
+      lines.push("Obstacle ahead: about " + Math.round(gazed / 10) / 10 + " m")
     }
 
     const scan = this.updateScan(readings, user, route, sound, now, lines)
@@ -324,7 +324,7 @@ export class WalkGuideMain extends BaseScriptComponent {
       lines.push(this.modeLine())
     }
     if (this.mode === "both" && !reachable) {
-      lines.push("진동 없음: 소리로 대체")
+      lines.push("No haptic link: using sound")
     }
     this.showStatus(lines)
   }
@@ -410,9 +410,9 @@ export class WalkGuideMain extends BaseScriptComponent {
 
   private scanLine(scan: ScanResult): string {
     if (scan.kind === "obstacle") {
-      return "스캔: 장애물 약 " + Math.round(scan.distance / 10) / 10 + " m (" + scanBand(scan.distance).label + ")"
+      return "Scan: obstacle about " + Math.round(scan.distance / 10) / 10 + " m (" + scanBand(scan.distance).label + ")"
     }
-    return scan.kind === "route" ? "스캔: 길 방향 (확인 진동)" : "스캔: 없음"
+    return scan.kind === "route" ? "Scan: route direction (confirm pulse)" : "Scan: clear"
   }
 
   private scanHaptic(scan: ScanResult, now: number): void {

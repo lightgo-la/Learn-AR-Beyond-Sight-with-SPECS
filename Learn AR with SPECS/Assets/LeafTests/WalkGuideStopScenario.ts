@@ -10,7 +10,7 @@ export class WalkGuideStopScenario extends Scenario {
     placeUser(0, 40)
     await pressButton("StartButtonHost")
     await sleep(300)
-    expect(statusText().includes("맞는 길")).toBe(true)
+    expect(statusText().includes("On course")).toBe(true)
     await pressButton("StartButtonHost")
     await sleep(500)
     expect(statusText()).toBe("")

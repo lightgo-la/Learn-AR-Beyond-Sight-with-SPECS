@@ -12,8 +12,8 @@ export class WalkGuideSoundOnlyScenario extends Scenario {
     await pressButton("StartButtonHost")
     await sleep(1000)
 
-    expect(statusText().includes("알림: 소리만")).toBe(true)
-    expect(statusText().includes("진동:")).toBe(false)
+    expect(statusText().includes("Alerts: Sound only")).toBe(true)
+    expect(statusText().includes("Haptic:")).toBe(false)
     expect(audioTrackAssigned("Target")).toBe(true)
 
     const user = userFrame()
@@ -21,7 +21,7 @@ export class WalkGuideSoundOnlyScenario extends Scenario {
     moveTo("ObstacleA", user.x + user.fx * 80, user.z + user.fz * 80)
     await sleep(1000)
 
-    expect(statusText().includes("진동:")).toBe(false)
+    expect(statusText().includes("Haptic:")).toBe(false)
     expect(audioTrackAssigned("ObstacleA")).toBe(true)
   }
 }

@@ -32,12 +32,12 @@ export class WalkGuideLogicScenario extends Scenario {
     expect(isNaN(flat.deviation) || isNaN(flat.headingX) || isNaN(flat.headingZ)).toBe(false)
 
     const ahead = planGuidanceHaptic(0, -1, readObstacle(0, 0, -40), true, 0, 0, 0)
-    expect(ahead.key).toBe("obstacle-ahead-강")
-    expect(ahead.label).toBe("진동: 장애물 앞 (1회·강)")
+    expect(ahead.key).toBe("obstacle-ahead-strong")
+    expect(ahead.label).toBe("Haptic: obstacle ahead (1x, strong)")
     const left = planGuidanceHaptic(0, -1, readObstacle(0, -80, 0), true, 0, 0, 0)
-    expect(left.label).toBe("진동: 장애물 왼쪽 (2회·중)")
+    expect(left.label).toBe("Haptic: obstacle left (2x, medium)")
     const right = planGuidanceHaptic(0, -1, readObstacle(0, 130, 0), true, 0, 0, 0)
-    expect(right.label).toBe("진동: 장애물 오른쪽 (3회·약)")
+    expect(right.label).toBe("Haptic: obstacle right (3x, weak)")
 
     const offNear = planGuidanceHaptic(0, -1, null, false, 120, 50, 0)
     expect(offNear.key).toBe("route-right-near")

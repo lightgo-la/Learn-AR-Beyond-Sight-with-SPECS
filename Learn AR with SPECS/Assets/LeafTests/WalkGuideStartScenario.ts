@@ -10,7 +10,7 @@ export class WalkGuideStartScenario extends Scenario {
     placeUser(0, 40)
     await pressButton("StartButtonHost")
     await sleep(500)
-    expect(statusText().includes("맞는 길")).toBe(true)
-    expect(statusText().includes("진동: 맞는 길 (1회·약)")).toBe(true)
+    expect(statusText().includes("On course")).toBe(true)
+    expect(statusText().includes("Haptic: on course (1x, weak)")).toBe(true)
   }
 }

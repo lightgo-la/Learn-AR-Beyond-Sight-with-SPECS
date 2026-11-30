@@ -49,27 +49,27 @@ export class WalkGuideUI extends BaseScriptComponent {
 
     const noticeText = this.noticeHost.createComponent("Component.Text") as Text
     noticeText.size = 36
-    noticeText.text = "데모용입니다. 실제 보행 안내에 사용하지 마세요."
+    noticeText.text = "Demo only. Do not use for real walking guidance."
 
     this.statusText = this.statusHost.createComponent("Component.Text") as Text
     this.statusText.size = 64
     this.statusText.text = ""
 
-    const startButton = this.createButton(this.startButtonHost, "안내 시작/멈춤")
+    const startButton = this.createButton(this.startButtonHost, "Start/Stop")
     startButton.onTriggerUp.add(() => {
       if (this.onStartStop) {
         this.onStartStop()
       }
     })
 
-    const checkButton = this.createButton(this.checkButtonHost, "길 확인")
+    const checkButton = this.createButton(this.checkButtonHost, "Check road")
     checkButton.onTriggerUp.add(() => {
       if (this.onCheckRoad) {
         this.onCheckRoad()
       }
     })
 
-    const modeButton = this.createButton(this.modeButtonHost, "알림 방식")
+    const modeButton = this.createButton(this.modeButtonHost, "Alert mode")
     modeButton.onTriggerUp.add(() => {
       if (this.onMode) {
         this.onMode()

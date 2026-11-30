@@ -13,6 +13,6 @@ export class WalkGuideStartIKScenario extends Scenario {
     const ik = createIKInteractor()
     await ik.trigger(findInteractableByName("StartButtonHost"))
     await sleep(500)
-    expect(statusText().includes("맞는 길")).toBe(true)
+    expect(statusText().includes("On course")).toBe(true)
   }
 }

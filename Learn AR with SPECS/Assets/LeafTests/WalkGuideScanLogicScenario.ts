@@ -30,8 +30,8 @@ export class WalkGuideScanLogicScenario extends Scenario {
     const edgeOut = classifyScan(Math.sin((17 * Math.PI) / 180), -Math.cos((17 * Math.PI) / 180), 0, 0, [{x: 0, z: -200}], 0, -1)
     expect(edgeOut.kind).toBe("none")
 
-    expect(scanBand(80).label).toBe("강")
-    expect(scanBand(150).label).toBe("중")
-    expect(scanBand(280).label).toBe("약")
+    expect(scanBand(80).label).toBe("strong")
+    expect(scanBand(150).label).toBe("medium")
+    expect(scanBand(280).label).toBe("weak")
   }
 }

@@ -15,15 +15,15 @@ export class WalkGuideHapticRouteScenario extends Scenario {
 
     this.layRoute(user.x - user.fz * 150, user.z + user.fx * 150, user.fx, user.fz)
     await sleep(500)
-    expect(statusText().includes("진동: 길은 오른쪽 (3회)")).toBe(true)
+    expect(statusText().includes("Haptic: route right (3x)")).toBe(true)
 
     this.layRoute(user.x + user.fz * 200, user.z - user.fx * 200, user.fx, user.fz)
     await sleep(500)
-    expect(statusText().includes("진동: 길은 왼쪽 (2회)")).toBe(true)
+    expect(statusText().includes("Haptic: route left (2x)")).toBe(true)
 
     this.layRoute(user.x, user.z, user.fx, user.fz)
     await sleep(500)
-    expect(statusText().includes("진동: 맞는 길 (1회·약)")).toBe(true)
+    expect(statusText().includes("Haptic: on course (1x, weak)")).toBe(true)
   }
 
   private layRoute(startX: number, startZ: number, forwardX: number, forwardZ: number): void {

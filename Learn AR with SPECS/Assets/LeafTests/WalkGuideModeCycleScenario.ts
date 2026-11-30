@@ -9,12 +9,12 @@ export class WalkGuideModeCycleScenario extends Scenario {
     await sleep(1500)
 
     await pressButton("ModeButtonHost")
-    expect(statusText().includes("알림: 진동만")).toBe(true)
+    expect(statusText().includes("Alerts: Haptic only")).toBe(true)
 
     await pressButton("ModeButtonHost")
-    expect(statusText().includes("알림: 소리만")).toBe(true)
+    expect(statusText().includes("Alerts: Sound only")).toBe(true)
 
     await pressButton("ModeButtonHost")
-    expect(statusText().includes("알림: 둘 다")).toBe(true)
+    expect(statusText().includes("Alerts: Both")).toBe(true)
   }
 }

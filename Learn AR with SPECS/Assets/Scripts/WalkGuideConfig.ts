@@ -1,4 +1,4 @@
-export const ROAD_NAME = "테스트 보도 (프리뷰 흉내)"
+export const ROAD_NAME = "Test sidewalk (preview stand-in)"
 
 export const ROUTE_TOLERANCE_CM = 80
 export const ARRIVE_CM = 100

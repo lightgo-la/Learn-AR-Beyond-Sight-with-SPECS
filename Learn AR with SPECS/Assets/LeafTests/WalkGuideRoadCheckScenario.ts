@@ -10,6 +10,6 @@ export class WalkGuideRoadCheckScenario extends Scenario {
     placeUser(0, 40)
     await pressButton("CheckButtonHost")
     await sleep(300)
-    expect(statusText().includes("현재 길")).toBe(true)
+    expect(statusText().includes("Road")).toBe(true)
   }
 }
