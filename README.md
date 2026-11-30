@@ -52,6 +52,15 @@ If no phone is connected, the default "both" mode falls back to sound so the on-
 
 **Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (2:48 measured, all demo checks passing) to play the whole story with captions for the video. The captions come from the demo only.
 
+## Before you push
+
+CI runs only the Node tests. LEAF needs a running Lens Studio, so it is a manual gate. On 2026-12-01 a scene edit broke the scripted demo and nothing noticed until it was run by hand.
+
+1. `npm test` (unit tests, QC at 1,000 cases per rule, pulse trainer sync). If you changed `WalkGuidePlan.ts` or `WalkGuideConfig.ts`, run `npm run patterns` first.
+2. For a full QC pass: `QC_RUNS=10000 npm test`.
+3. In Lens Studio, with the Preview panel running on Interactive input, run all 21 LEAF scenarios.
+4. If you touched the scene, the demo or anything it shows, run `walk-guide-demo` with `speed` = `1.3`. The Lens Studio log ends with `[Demo] elapsed ... failed checks 0`; keep it under 3 minutes.
+
 ## Pulse trainer
 
 `docs/pulse-trainer/index.html` lets anyone feel the Walk Guide code on an Android phone with Chrome: explore each pattern, then take a 12-pattern quiz on direction and distance, at the Lens gap of 180 ms or at 250 and 350 ms. Phones without vibration (such as iPhone) get sound clicks. The patterns are generated from the Lens scripts by `npm run patterns`, and a unit test fails if the page and the Lens drift apart. A web page can only switch the motor on and off, so the strength presets of the Spectacles app are not reproduced.
