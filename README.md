@@ -48,7 +48,7 @@ If no phone is connected, the default "both" mode falls back to sound so the on-
 
 **LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (21 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
 
-**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (just under 3 minutes) to play the whole story with captions for the video. The captions come from the demo only.
+**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (2:48 measured, all demo checks passing) to play the whole story with captions for the video. The captions come from the demo only.
 
 ## Pulse trainer
 

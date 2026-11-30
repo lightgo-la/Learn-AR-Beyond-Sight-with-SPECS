@@ -44,7 +44,7 @@ So the split is deliberate: the glasses sense and aim, the phone in the pocket v
 - 21 LEAF scenarios run in the Lens Studio preview (route, obstacles, alert modes, no-phone fallback, arm scan with a simulated hand, arm out of view, pulse indicator, and more).
 - 25 Node unit tests run in GitHub Actions on every push. Beyond the pure logic, they record the exact requests that would reach the phone (preset, length and start time of every pulse) and check that a higher priority cuts off the pattern in progress, that confirmation pulses are not cut off, and that every pattern stays countable (the pause between repeats is at least twice the gap inside a group).
 - We checked that these tests can fail: 8 deliberate faults (wrong preset, no cut-off, no grace time for a lost hand, and others) were each caught.
-- A scripted demo scenario (`walk-guide-demo`) plays the whole story with captions. Set its `speed` parameter to 1.3 to fit the video under 3 minutes.
+- A scripted demo scenario (`walk-guide-demo`) plays the whole story with captions. Set its `speed` parameter to 1.3 to fit the video under 3 minutes (2:48 measured).
 
 ## Challenges
 

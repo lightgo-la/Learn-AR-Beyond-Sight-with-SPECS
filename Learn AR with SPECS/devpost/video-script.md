@@ -5,7 +5,7 @@ Record Lens Studio's Interactive Preview (SPECS 27, Sunlit Room) from a **landsc
 ## Easiest way: the scripted demo
 
 1. Refresh the Preview panel (Interactive, Sunlit Room source).
-2. Open the LEAF panel, list scenarios, run `walk-guide-demo` with parameter `speed` = `1.3`. It took about 2:46 before the arm-out-of-view beat was added (about 2 s more). Check the length again before recording.
+2. Open the LEAF panel, list scenarios, run `walk-guide-demo` with parameter `speed` = `1.3`. It takes about 2:48 (measured 167.7 s on 2026-12-01). The demo sets up its own course layout, so moving objects in the scene does not change it.
 3. Start screen recording just before pressing run. Captions on screen name each chapter, so narration can be short.
 
 The demo moves the course around a standing user, so the camera never moves. Hand and phone inputs are simulated inside the scenario and the captions say so.
@@ -30,7 +30,7 @@ Because the preview cannot vibrate, a small light beside the status card flashes
 
 The light is still something to look at. To show the signal the way a user gets it, film a phone lying on a table running the pulse trainer (`docs/pulse-trainer/index.html`, Android with Chrome). The motor buzz is audible, so the viewer hears one, two and three pulses and the faster repeat of a near obstacle. Play "Obstacle on the left, mid" and then "Obstacle on the right, near". Keep the room quiet and the phone on a hard surface.
 
-Say what it is: "This is the same pulse timing on a phone, the device that vibrates in Walk Guide. It is not the Spectacles app, so the strength presets are not reproduced." Keep the whole video under 3:00, so cut the limits chapter shorter if needed.
+Say what it is: "This is the same pulse timing on a phone, the device that vibrates in Walk Guide. It is not the Spectacles app, so the strength presets are not reproduced." The demo alone is 2:48, so adding this segment leaves almost no room: trim the limits and license captions, or record the demo segment without the intro, to stay under 3:00.
 
 ## Narration points
 

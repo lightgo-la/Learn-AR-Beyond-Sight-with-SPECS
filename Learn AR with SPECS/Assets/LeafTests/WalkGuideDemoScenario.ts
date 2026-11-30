@@ -8,6 +8,15 @@ import {UserFrame, moveTo, positionOf, pressButton, statusText, userFrame, walkG
 const MIN_SECONDS_AT_NORMAL_SPEED = 180
 const COURSE_OBJECTS = ["RouteStart", "Target", "RouteLine", "ObstacleA", "ObstacleB", "RouteMarkers"]
 
+// The demo's timing (glide distances, when the user arrives, which obstacle the arm points at) is built
+// around this layout, which also matches the sidewalk mesh on RouteLine (z -170 to -500). The demo sets
+// it up itself, so moving objects in the scene for interactive use does not break the recording.
+const DEMO_LAYOUT: [string, number, number][] = [
+  ["ObstacleA", 80, -250],
+  ["ObstacleB", -90, -380],
+  ["Target", 0, -500],
+]
+
 interface CoursePose {
   forward: number
   lateral: number
@@ -69,6 +78,9 @@ export class WalkGuideDemoScenario extends Scenario {
 
     await sleep(1500)
     const user = userFrame()
+    for (const [name, x, z] of DEMO_LAYOUT) {
+      moveTo(name, x, z)
+    }
     const course = new DemoCourse(user, COURSE_OBJECTS)
     const main = walkGuideMain()
     const caption = (text: string): void => {
