@@ -24,7 +24,7 @@ Most AR navigation is built to be looked at. People with low vision cannot rely 
 
 - Lens Studio 5.25, TypeScript, Specs Interaction Kit (hand data), UIKit (buttons), and the LEAF test framework. Vibration is requested from a paired phone through `MotionController.invokeHaptic`, because glasses have no vibration motor.
 - The design brief (`devpost/design-brief.md`) came out of the **plan-lens** interview. The scene, scripts and tests were then built and checked through the **Lens Studio MCP** tools (scene edits, recompile, preview capture, preview interaction, LEAF runs).
-- Honest note on CLAD: we did **not** run the full multi-step build pipeline (generated meshes, music, UI generation steps). The scene uses simple primitive meshes, the four sound effects were synthesized locally by script, and the icon was drawn by script. No AI-generated image or 3D assets are used.
+- Honest note on CLAD: we did **not** run the full multi-step build pipeline (generated meshes, music, UI generation steps). The 3D scenery (tactile-paving guide strip, tiled sidewalk, curbs, grass, street lamps, traffic cone, trash bin, crossing signal) is built in code at runtime with MeshBuilder (`WalkGuideMeshKit.ts`, `WalkGuideScenery.ts`) using baked vertex-color lighting, because AI mesh generation needs a signed-in Lens Studio. The four sound effects were synthesized locally by script, and the icon was drawn by script. No AI-generated image or 3D assets are used.
 - Logic is split into small pure modules (route, haptic plan, alert mode, scan, touch gesture) so it can be tested without Lens Studio.
 
 ## How it is tested

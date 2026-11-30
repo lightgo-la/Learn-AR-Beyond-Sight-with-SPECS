@@ -29,6 +29,7 @@
     - !<own> 4d69409b-bf14-4ee6-b66d-894a9417e87c
     - !<own> dc7d436a-57f8-4730-9578-1c726a530ba1
     - !<own> 4e85493f-7c2e-484b-b4d5-b77e781cf309
+    - !<own> 96c8e0fd-b5be-4865-97bc-a3f9b3304967
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       []
@@ -332,7 +333,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 90.000000, y: -145.000000, z: -400.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 30.000000, z: 6.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -561,7 +562,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: -90.000000, y: -145.000000, z: -400.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 30.000000, z: 6.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -591,7 +592,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 80.000000, y: -130.000000, z: -250.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 40.000000, y: 60.000000, z: 40.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -642,7 +643,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: -90.000000, y: -130.000000, z: -380.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 40.000000, y: 60.000000, z: 40.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -821,6 +822,21 @@
     - !<own> 1dce837f-506b-4556-98a9-1aa9a8c51250
   Components:
     []
+- !<SceneObject/96c8e0fd-b5be-4865-97bc-a3f9b3304967>
+  PrefabRemaps:
+    []
+  Name: Scenery
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> d4d52c1c-a025-40e9-a9d1-6e3b80a5d052
 - !<ScriptComponent/9839b15f-2454-4d2d-9b29-db1968cc5b57>
   PrefabRemaps:
     []
@@ -901,7 +917,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 90.000000, y: -145.000000, z: -200.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 30.000000, z: 6.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -916,7 +932,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: -90.000000, y: -145.000000, z: -200.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 30.000000, z: 6.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -931,7 +947,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 90.000000, y: -145.000000, z: -300.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 30.000000, z: 6.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -1001,7 +1017,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: -120.000000, z: -500.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 40.000000, y: 80.000000, z: 40.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -1065,7 +1081,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: -90.000000, y: -145.000000, z: -300.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 30.000000, z: 6.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -1153,6 +1169,33 @@
   MaxDistance: 100.000000
   EnableDirectivityEffect: false
   EnablePositionEffect: false
+- !<ScriptComponent/d4d52c1c-a025-40e9-a9d1-6e3b80a5d052>
+  PrefabRemaps:
+    []
+  Name: WalkGuideScenery
+  Enabled: true
+  ScriptAsset: !<reference> 68559e78-e413-4862-894f-1fbbc58d70bb
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
+      routeLine: !<reference.SceneObject> ebef562b-33ed-4ae5-bdf7-590d2e8e8b78
+      target: !<reference.SceneObject> b9bd8e4e-52bf-4631-aa4f-3dce9b899bcd
+      obstacleA: !<reference.SceneObject> 65550128-7138-4adc-a9b8-c22ac0b29673
+      obstacleB: !<reference.SceneObject> 6bf34d33-3c7e-4678-9abe-ef4cf79b9a88
+      posts: !<reference.SceneObject[]>
+        - !<reference> aecd4b34-f2d5-4248-8d70-e683f0f7614d
+        - !<reference> aa44a5c6-4d03-4ce4-9757-67a4c6449cea
+        - !<reference> c1404d1e-fb0f-4b33-9607-0eee84898bdf
+        - !<reference> af2065d7-f927-4fbf-9472-9af591c1b9f5
+        - !<reference> 5ea98a52-3ebd-44f7-855b-8fd3dffae224
+        - !<reference> 1dce837f-506b-4556-98a9-1aa9a8c51250
+  ScriptTypes:
+    "":
+      {}
 - !<AudioComponent/d6ded80f-2c3c-4f55-abb0-f890dc52f2fa>
   PrefabRemaps:
     []
@@ -1302,7 +1345,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: -159.500000, z: -335.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 6.000000, y: 1.000000, z: 330.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []

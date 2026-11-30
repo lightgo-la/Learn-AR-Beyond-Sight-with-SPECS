@@ -1,0 +1,63 @@
+- !<AssetImportMetadata/d23f897c-8c37-4ca7-a78e-46b36e581c5b>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 68559e78-e413-4862-894f-1fbbc58d70bb
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 68559e78-e413-4862-894f-1fbbc58d70bb
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> b2874ddd-6ea7-4fb6-bf34-9937a64de3b7
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/b2874ddd-6ea7-4fb6-bf34-9937a64de3b7>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 676eef64-7635-4a0b-bd58-25365af586c6
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    material: false
+    obstacleA: false
+    obstacleB: false
+    posts: false
+    routeLine: false
+    target: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      routeLine: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      target: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      obstacleA: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      obstacleB: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      posts: !<reference.SceneObject[]>
+        []
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.Material material
+    - // @input SceneObject routeLine
+    - // @input SceneObject target
+    - // @input SceneObject obstacleA
+    - // @input SceneObject obstacleB
+    - "// @input SceneObject[] posts"
