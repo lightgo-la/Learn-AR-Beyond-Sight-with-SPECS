@@ -12,7 +12,13 @@ import {
 } from "../Learn AR with SPECS/Assets/Scripts/WalkGuideConfig"
 import {HapticKind, HapticPlayer, HapticSink, pulseCount, sideOf} from "../Learn AR with SPECS/Assets/Scripts/WalkGuideHaptics"
 import {MODE_ORDER, NoticeMode, audioActive, hapticActive, nextMode, soundFirst} from "../Learn AR with SPECS/Assets/Scripts/WalkGuideMode"
-import {gazedDistance, nearestWithin, planGuidanceHaptic, readObstacle} from "../Learn AR with SPECS/Assets/Scripts/WalkGuidePlan"
+import {
+  gazedDistance,
+  nearestWithin,
+  obstacleSoundRangeCm,
+  planGuidanceHaptic,
+  readObstacle,
+} from "../Learn AR with SPECS/Assets/Scripts/WalkGuidePlan"
 import {computeRoute} from "../Learn AR with SPECS/Assets/Scripts/WalkGuideRoute"
 import {
   SCAN_LOST_GRACE_S,
@@ -438,6 +444,21 @@ property("alert modes: the cycle returns after 3 presses and gating follows the 
   assert.equal(audioActive(mode), mode !== "haptic")
   // Sound is the main channel in Sound only, or in Both when no phone can vibrate.
   assert.equal(soundFirst(mode, reachable), mode === "sound" || (mode === "both" && !reachable))
+})
+
+property("obstacle warning sound: 100 cm with a phone, 150 cm when sound leads, never in Haptic only", 17, (g) => {
+  const mode: NoticeMode = g.pick(MODE_ORDER)
+  const reachable = g.r() < 0.5
+  const readings = randomReadings(g, {x: 0, z: 0})
+  if (readings.some((r) => nearBoundary(r.distance, [100, 150], 1e-6))) {
+    return "skip"
+  }
+  // Brief: sound only within 100 cm; Sound only and the no-phone fallback widen it to 150 cm.
+  const range = mode === "haptic" ? 0 : mode === "sound" || !reachable ? 150 : 100
+  assert.equal(obstacleSoundRangeCm(mode, reachable), range)
+  const plays = readings.some((r) => r.distance > 0 && r.distance < range)
+  const got = obstacleSoundRangeCm(mode, reachable) > 0 && nearestWithin(readings, obstacleSoundRangeCm(mode, reachable)) !== null
+  assert.equal(got, plays)
 })
 
 // --- Haptic player timelines -----------------------------------------------------------------------

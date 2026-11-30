@@ -5,7 +5,6 @@ import {
   HAPTIC_OBSTACLE_DURATION,
   HAPTIC_SCAN_LOST_DURATION,
   HAPTIC_SPACING,
-  OBSTACLE_AUDIO_CM,
   OBSTACLE_INTERVAL,
   OBSTACLE_WARN_CM,
   OFF_COURSE_INTERVAL,
@@ -30,6 +29,7 @@ import {
   gazedDistance,
   isEmergency,
   nearestWithin,
+  obstacleSoundRangeCm,
   planGuidanceHaptic,
   readObstacle,
 } from "./WalkGuidePlan"
@@ -70,6 +70,7 @@ export class WalkGuideMain extends BaseScriptComponent {
   private nextOnCourseAudio: number = 0
   private nextScanAudio: number = 0
   private audioPulses: number = 0
+  private obstacleSounds: number = 0
   private scanTracker: ScanTracker = new ScanTracker()
   private cueLabel: string = ""
 
@@ -108,9 +109,17 @@ export class WalkGuideMain extends BaseScriptComponent {
     }
   }
 
-  debugCounts(): {audio: number; haptic: number; flashes: number; errorPulses: number; selectPulses: number} {
+  debugCounts(): {
+    audio: number
+    obstacleSounds: number
+    haptic: number
+    flashes: number
+    errorPulses: number
+    selectPulses: number
+  } {
     return {
       audio: this.audioPulses,
+      obstacleSounds: this.obstacleSounds,
       haptic: this.haptics ? this.haptics.pulsesEmitted : 0,
       errorPulses: this.haptics ? this.haptics.pulsesOf("error") : 0,
       selectPulses: this.haptics ? this.haptics.pulsesOf("select") : 0,
@@ -283,6 +292,9 @@ export class WalkGuideMain extends BaseScriptComponent {
     audio.audioTrack = track
     audio.play(1)
     this.audioPulses++
+    if (track === this.obstacleTrack) {
+      this.obstacleSounds++
+    }
   }
 
   private onUpdate(): void {
@@ -326,7 +338,7 @@ export class WalkGuideMain extends BaseScriptComponent {
       const position = object.getTransform().getWorldPosition()
       return readObstacle(index, position.x - user.x, position.z - user.z)
     })
-    this.updateObstacleAudio(readings, sound, now)
+    this.updateObstacleAudio(readings, reachable, now)
 
     const gazed = gazedDistance(readings, forward.x, forward.z)
     if (gazed !== null) {
@@ -358,9 +370,10 @@ export class WalkGuideMain extends BaseScriptComponent {
     }
   }
 
-  private updateObstacleAudio(readings: ObstacleReading[], sound: boolean, now: number): void {
-    const nearest = nearestWithin(readings, sound ? OBSTACLE_WARN_CM : OBSTACLE_AUDIO_CM)
-    if (audioActive(this.mode) && nearest && now >= this.nextObstacle) {
+  private updateObstacleAudio(readings: ObstacleReading[], reachable: boolean, now: number): void {
+    const range = obstacleSoundRangeCm(this.mode, reachable)
+    const nearest = range > 0 ? nearestWithin(readings, range) : null
+    if (nearest && now >= this.nextObstacle) {
       this.pulse(this.obstacleAudios[nearest.index], this.obstacleTrack)
       this.nextObstacle = now + OBSTACLE_INTERVAL
     }

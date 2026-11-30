@@ -6,9 +6,12 @@ import {
   HAPTIC_OBSTACLE_DURATION,
   HAPTIC_ON_COURSE_INTERVAL,
   HAPTIC_ROUTE_DURATION,
+  OBSTACLE_AUDIO_CM,
   OBSTACLE_SHOW_CM,
+  OBSTACLE_WARN_CM,
 } from "./WalkGuideConfig"
 import {HapticKind, SIDE_LABEL, pulseCount, sideOf} from "./WalkGuideHaptics"
+import {NoticeMode, audioActive, soundFirst} from "./WalkGuideMode"
 
 export interface ObstacleReading {
   index: number
@@ -59,6 +62,16 @@ export function gazedDistance(readings: ObstacleReading[], forwardX: number, for
     }
   }
   return best
+}
+
+// How close an obstacle must be for the warning sound. Sound is kept to 100 cm while vibration carries the
+// warning; when sound is the main channel (Sound only, or Both without a phone) it widens to 150 cm.
+// Haptic only plays no sound at all.
+export function obstacleSoundRangeCm(mode: NoticeMode, hapticReachable: boolean): number {
+  if (!audioActive(mode)) {
+    return 0
+  }
+  return soundFirst(mode, hapticReachable) ? OBSTACLE_WARN_CM : OBSTACLE_AUDIO_CM
 }
 
 export function isEmergency(nearest: ObstacleReading | null): boolean {
