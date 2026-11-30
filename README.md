@@ -33,21 +33,26 @@ Demo video plan: [`Learn AR with SPECS/devpost/video-script.md`](Learn%20AR%20wi
 | Part | Status |
 |---|---|
 | Direction, distance and mode logic | Verified in the preview by LEAF tests |
-| Vibration | **Not runnable in the preview.** The status card shows the pattern that would be sent. Unverified on hardware |
+| Vibration requests | **Not runnable in the preview.** The preset, length and timing of every pulse that would reach the phone are checked by unit tests with a recording stand-in |
+| Vibration feel | Not felt on Spectacles. The same timing can be felt on an Android phone with the [pulse trainer](docs/pulse-trainer/index.html), without the strength presets |
 | Phone touch input | Gesture logic is unit-tested. Real touch events are unverified |
 | Sound direction | Spatial audio settings are verified. Listening was not done |
 | Obstacle and road recognition | **Simulated** with virtual objects |
-| Arm scan | Verified with a simulated hand over roughly ±12°. Wide real arm sweeps are unverified, and hand tracking only works inside the glasses camera view |
+| Arm scan | Verified with a simulated hand over roughly ±12°, and the angle logic over a full ±90° sweep in unit tests. Wide real arm sweeps are unverified. Hand tracking only works inside the glasses camera view, so a lost hand gives one Error pulse and "Scan: arm out of view" |
 
 If no phone is connected, the default "both" mode falls back to sound so the on-course signal is not lost.
 
 ## Tests
 
-**Node unit tests** (no Lens Studio needed, run in CI): `npm install` then `npm test`. They cover route, haptic plan, alert mode, scan and touch logic.
+**Node unit tests** (no Lens Studio needed, run in CI): `npm install` then `npm test`. They cover route, haptic plan, alert mode, scan and touch logic, and record the exact haptic requests (preset, length, start time) to check priority cut-off, confirmation cues and that every pattern stays countable. Each of 8 deliberately injected faults made them fail.
 
 **LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (21 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
 
-**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (about 2:46) to play the whole story with captions for the video. The captions come from the demo only.
+**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (just under 3 minutes) to play the whole story with captions for the video. The captions come from the demo only.
+
+## Pulse trainer
+
+`docs/pulse-trainer/index.html` lets anyone feel the Walk Guide code on an Android phone with Chrome: explore each pattern, then take a 12-pattern quiz on direction and distance, at the Lens gap of 180 ms or at 250 and 350 ms. Phones without vibration (such as iPhone) get sound clicks. The patterns are generated from the Lens scripts by `npm run patterns`, and a unit test fails if the page and the Lens drift apart. A web page can only switch the motor on and off, so the strength presets of the Spectacles app are not reproduced.
 
 ## Pulse light
 
@@ -61,6 +66,9 @@ Learn AR with SPECS/            Lens Studio project
   Assets/LeafTests/             LEAF test scenarios
   Assets/GeneratedSFX/          Generated sound effects
   devpost/                      Design brief, submission text, video plan, lens icon
+docs/pulse-trainer/             Pulse trainer page (feel the code on a phone)
+scripts/                        Pattern export for the pulse trainer
+tests/                          Node unit tests
 ```
 
 ## Lens icon

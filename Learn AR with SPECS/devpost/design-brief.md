@@ -38,6 +38,8 @@ A person is walking alone. The Lens works out roughly which road they are on and
   - If an obstacle within 300 cm lies inside +/-15 degrees of the pointed direction, the Lens vibrates by distance: within 100 cm strong (0.25 s interval), within 200 cm medium (0.4 s), within 300 cm weak (0.6 s).
   - If there is no obstacle and the pointed direction matches the route direction (the point 150 cm ahead along the route from the current position) within +/-15 degrees, it sends one success-pattern pulse every second. This means "walking this way is right".
   - Every other direction is silent (this lowers auditory and tactile load). The urgent warning for an obstacle within 50 cm takes priority over the scan.
+  - Arm out of view (added after the build): hand tracking only sees the hand inside the glasses camera view. If a scan that was held for at least 0.3 s loses the hand for 0.25 s, the Lens sends one Error pulse and the status card shows "Scan: arm out of view" for 1.5 s, so silence is not mistaken for "nothing there". In Sound only mode the scan sounds simply stop.
+  - Confirmation cues (phone tap, long press, arm out of view) finish before guidance pulses resume. Only an urgent obstacle within 50 cm may cut them off.
   - In Sound only mode the same information is given by sound (the obstacle sound, and the on-course tone when the arm points along the route).
   - The status card shows "Scan: obstacle about N m (strong/medium/weak)", "Scan: route direction (confirm pulse)" or "Scan: clear" (preview stand-in).
   - Haptic only turns all sound off. Sound only turns all vibration off and brings back the on-course tone every 3 seconds (so a user without a phone can still confirm the route).
@@ -79,6 +81,7 @@ Each one can be checked in Lens Studio's preview.
 11. With the hand extended straight ahead and a virtual obstacle 150 cm ahead, the card shows "Scan: obstacle about 1.5 m (medium)". With the obstacle 20 degrees to the side, a straight hand gives "Scan: route direction", and moving the hand toward it changes this to "Scan: obstacle". Lowering the hand removes the scan line.
 12. (Device only) Phone tap, long press and arm-scan vibration really work.
 13. With no phone vibration link (including in the preview), in alert mode "Both" the on-course tone plays by sound and the card shows "No haptic link: using sound". Switching to "Haptic only" removes that line.
+14. With the arm scan active, hiding the hand shows "Scan: arm out of view" and sends exactly one Error pulse. The line goes away after about 1.5 s.
 
 ## Out of scope
 - Recognizing real obstacles from camera video (cannot be checked in the preview; stood in by virtual objects)
@@ -106,6 +109,7 @@ Each one can be checked in Lens Studio's preview.
   - Arm scan verification range: the simulated hand in the preview only moves about 12 degrees sideways. The angle test is therefore covered by pure-function unit tests, and hand input was only verified for a change between "straight ahead" and "slightly to the side" in simulation. Real wide arm sweeps and tracking loss were not verified.
   - Phone touch input does not work in the preview because there is no controller. Only the tap and long-press classification (unit tests) and the handler flow after it were verified. Receiving real touch events can only be checked on a device.
   - Whether the direction code should use counts (1, 2, 3 pulses) or lengths will be decided after it has been felt for real. For now it uses counts.
+  - Pulse trainer (added after the build): `docs/pulse-trainer/index.html` plays the same timing on an Android phone, generated from the Lens scripts, and quizzes direction and distance at the Lens gap (180 ms) or at 250 and 350 ms. It cannot reproduce the strength presets, so it informs the count and gap questions only.
 
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.

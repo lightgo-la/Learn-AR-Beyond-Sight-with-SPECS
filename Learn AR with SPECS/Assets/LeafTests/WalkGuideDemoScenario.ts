@@ -143,8 +143,11 @@ export class WalkGuideDemoScenario extends Scenario {
     await this.beat(6)
     this.check("scan sweep", statusText().includes("Scan: obstacle"))
     await hand.hand.hide()
+    caption("Arm leaves the camera view: one Error pulse says the scan stopped")
+    await this.beat(1)
+    this.check("scan lost", statusText().includes("Scan: arm out of view"))
     course.release("ObstacleA")
-    await this.beat(2)
+    await this.beat(3)
 
     caption("5. Phone: tap stops or starts, long press changes mode")
     main.onPhoneTap()

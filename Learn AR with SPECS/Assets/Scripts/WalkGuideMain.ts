@@ -1,6 +1,7 @@
 import {
   ARRIVE_CM,
   ARRIVE_REARM_CM,
+  HAPTIC_ARRIVAL_DURATION,
   HAPTIC_OBSTACLE_DURATION,
   HAPTIC_SCAN_LOST_DURATION,
   HAPTIC_SPACING,
@@ -232,7 +233,7 @@ export class WalkGuideMain extends BaseScriptComponent {
     }
     if (hapticActive(this.mode) && this.haptics) {
       this.haptics.cancel()
-      this.haptics.play("success", 1, getTime(), 0.3, HAPTIC_SPACING)
+      this.haptics.play("success", 1, getTime(), HAPTIC_ARRIVAL_DURATION, HAPTIC_SPACING)
       lines.push("Haptic: arrival (success pattern)")
     }
     this.showStatus(lines)

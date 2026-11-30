@@ -2,7 +2,7 @@ import {LeafHandInteractor} from "Leaf.lspkg/Interactors/interactor/LeafTwoHandI
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {moveTo, pressButton, statusText, userFrame} from "./WalkGuideLeafHelpers"
+import {moveTo, pressButton, statusText, userFrame, walkGuideMain} from "./WalkGuideLeafHelpers"
 
 const OFFSET_DEGREES = 20
 
@@ -43,8 +43,15 @@ export class WalkGuideArmScanScenario extends Scenario {
     await sleep(800)
     expect(statusText().includes("Scan: obstacle")).toBe(true)
 
+    // The hand leaves the camera view: the scan line turns into "arm out of view" and one Error pulse is sent.
+    const errorsBefore = walkGuideMain().debugCounts().errorPulses
     await right.hand.hide()
     await sleep(600)
+    expect(statusText().includes("Scan: arm out of view")).toBe(true)
+    expect(walkGuideMain().debugCounts().errorPulses).toBe(errorsBefore + 1)
+
+    await sleep(1600)
     expect(statusText().includes("Scan:")).toBe(false)
+    expect(walkGuideMain().debugCounts().errorPulses).toBe(errorsBefore + 1)
   }
 }

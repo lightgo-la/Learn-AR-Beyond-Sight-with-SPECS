@@ -15,10 +15,22 @@ Most AR navigation is built to be looked at. People with low vision cannot rely 
 - **Direction by pulse count.** Ahead is 1 pulse, left is 2, right is 3. The count is the same for route corrections and for obstacles, so there is one code to learn.
 - **Distance by strength and speed.** An obstacle within 50 cm gives a strong, fast pattern, within 100 cm a medium one, within 150 cm a weak one. An obstacle warning always wins over route guidance.
 - **Quiet means fine.** On course gives one soft pulse every few seconds.
-- **Pointing scan.** Point an arm like a cane. The Lens buzzes when the arm points at an obstacle and gives a success pulse when it points along the route.
+- **Pointing scan.** Point an arm like a cane. The Lens buzzes when the arm points at an obstacle and gives a success pulse when it points along the route. If the arm swings out of the glasses camera view, one Error pulse says the scan stopped, so silence is never mistaken for "nothing there".
 - **Alert modes.** Both, Haptic only, or Sound only, switched with a button or a phone long press. With no phone linked, Both falls back to sound and says so on the status card.
 - **Phone input.** Tap starts or stops guidance, long press changes the mode.
 - **Check road.** Reads out the name of the current road (a hard-coded stand-in for real map data).
+- **Feel the code yourself.** `docs/pulse-trainer/index.html` plays the exact pulse timing of the Lens on an Android phone and quizzes you on direction and distance. Its patterns are generated from the Lens scripts, and a test fails if they drift apart.
+
+## Why it needs glasses
+
+The motor is in the phone, so it is fair to ask what the glasses add. The answer is that they decide *which* pulse to send:
+
+- **Left and right follow your head.** The Lens works out every direction from the head pose. Turn your head toward the sound of traffic and "left" and "right" turn with you. A phone in a pocket does not know where you are facing.
+- **The arm scan needs head and hand together.** The pointed direction is the line from the head to the index fingertip, read by the glasses' hand tracking. Nothing has to be held or aimed, and both hands stay free for a cane, a guide dog or a railing.
+- **Sound sits in the world.** The few sounds that remain come from the obstacle, from the way back to the route, or from the destination, placed relative to the head.
+- **No screen to look at.** Nothing in the experience has to be read. A phone app would need the user to hold and aim the phone, which is exactly what we want to avoid while walking.
+
+So the split is deliberate: the glasses sense and aim, the phone in the pocket vibrates.
 
 ## How we built it
 
@@ -29,26 +41,29 @@ Most AR navigation is built to be looked at. People with low vision cannot rely 
 
 ## How it is tested
 
-- 21 LEAF scenarios run in the Lens Studio preview (route, obstacles, alert modes, no-phone fallback, arm scan with a simulated hand, pulse indicator, and more).
-- 15 Node unit tests for the pure modules run in GitHub Actions on every push.
-- A scripted demo scenario (`walk-guide-demo`) plays the whole story with captions. Set its `speed` parameter to 1.3 to fit the video under 3 minutes (about 2:46 measured). At normal speed it runs about 3:36.
+- 21 LEAF scenarios run in the Lens Studio preview (route, obstacles, alert modes, no-phone fallback, arm scan with a simulated hand, arm out of view, pulse indicator, and more).
+- 25 Node unit tests run in GitHub Actions on every push. Beyond the pure logic, they record the exact requests that would reach the phone (preset, length and start time of every pulse) and check that a higher priority cuts off the pattern in progress, that confirmation pulses are not cut off, and that every pattern stays countable (the pause between repeats is at least twice the gap inside a group).
+- We checked that these tests can fail: 8 deliberate faults (wrong preset, no cut-off, no grace time for a lost hand, and others) were each caught.
+- A scripted demo scenario (`walk-guide-demo`) plays the whole story with captions. Set its `speed` parameter to 1.3 to fit the video under 3 minutes.
 
 ## Challenges
 
 - Vibration cannot run in the preview. We added a **pulse light** next to the status card that flashes in a color for each pulse that would be sent (blue weak, yellow medium, orange strong, green arrived) so the haptic signal is visible in the video. It is a visual echo for demonstration, not part of the non-visual experience.
 - Specs displays add light, so near-black shapes are invisible. A dark backing panel did nothing, and a saturated blue panel was needed for the status card to be readable.
-- Hand tracking works only inside the glasses camera view, so a wide arm sweep cannot be tested in the preview.
+- Hand tracking works only inside the glasses camera view, so a wide arm sweep cannot be tested in the preview, and on a device the hand can be lost mid-sweep. Instead of letting the scan go quiet, the Lens now sends one Error pulse when a held scan loses the hand for a quarter of a second.
+- Writing the haptic timeline tests found a real bug: during guidance, the 2-pulse confirmation for "Haptic only" was cut to 1 pulse by the next guidance pattern, which reads as "Both". Confirmation cues now finish before guidance resumes, and only an urgent obstacle may interrupt them.
 
 ## What is real and what is not
 
 | Part | Status |
 |---|---|
 | Direction, distance, mode logic | Verified in the preview by LEAF tests and by Node unit tests |
-| Vibration | Not runnable in the preview. Unverified on hardware |
+| Vibration requests | Preset, length and timing of every pulse checked by unit tests with a recording stand-in for the phone |
+| Vibration feel | Not felt on Spectacles. The same timing can be felt on an Android phone with the pulse trainer, without the strength presets |
 | Phone touch | Gesture logic is unit-tested. Real touch events are unverified |
 | Sound direction | Settings verified, listening not done |
 | Obstacle and road recognition | Simulated with virtual objects |
-| Arm scan | Verified with a simulated hand over roughly +/-12 degrees only |
+| Arm scan | Pipeline verified with a simulated hand over roughly +/-12 degrees. The angle logic is checked over a full +/-90 degree sweep in unit tests. Real wide sweeps are unverified |
 
 The on-screen captions in the demo are produced by the demo scenario only. In normal use the Lens shows no captions.
 
@@ -58,6 +73,7 @@ Making a signal quiet is harder than making it loud. Deciding when the Lens stay
 
 ## What's next
 
+- Collect pulse trainer results from several people (it compares the Lens gap of 180 ms with 250 and 350 ms) and pick the gap from data.
 - Test on real Spectacles with a paired phone and tune the pulse timing by feel.
 - Decide whether direction should be pulse count or pulse length after feeling both.
 - Replace the stand-in road and obstacles with real world queries.

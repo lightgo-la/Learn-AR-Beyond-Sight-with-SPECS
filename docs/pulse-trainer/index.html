@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk Guide Pulse Trainer</title>
+<meta name="description" content="Feel the Walk Guide vibration code on your own phone: direction by pulse count, distance by repeat rate.">
+<style>
+  :root {
+    --bg: #f7f7f4;
+    --surface: #ffffff;
+    --text: #15171a;
+    --muted: #4a4f57;
+    --line: #d5d7dc;
+    --accent: #1b4fd6;
+    --accent-text: #ffffff;
+    --good: #0f7a3a;
+    --bad: #b3261e;
+    --focus: #ff9f1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101214;
+      --surface: #1a1d21;
+      --text: #f1f2f4;
+      --muted: #b6bac2;
+      --line: #343941;
+      --accent: #7aa2ff;
+      --accent-text: #0b1020;
+      --good: #5fd38d;
+      --bad: #ff8a80;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101214;
+    --surface: #1a1d21;
+    --text: #f1f2f4;
+    --muted: #b6bac2;
+    --line: #343941;
+    --accent: #7aa2ff;
+    --accent-text: #0b1020;
+    --good: #5fd38d;
+    --bad: #ff8a80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 16px;
+    margin-top: 20px;
+  }
+  .notice { border-left: 6px solid var(--bad); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    min-height: 56px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-text);
+    cursor: pointer;
+  }
+  button.secondary { background: transparent; color: var(--text); border-color: var(--line); }
+  button[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+  .grow { flex: 1 1 200px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 700; margin-bottom: 8px; }
+  label.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  input[type="radio"] { width: 22px; height: 22px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .status { font-size: 1.15rem; font-weight: 600; min-height: 1.6em; }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+  .muted { color: var(--muted); font-size: 0.95rem; }
+  textarea {
+    width: 100%; min-height: 140px; font: 0.9rem/1.4 ui-monospace, Consolas, monospace;
+    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Walk Guide Pulse Trainer</h1>
+  <p class="lead">Feel the Walk Guide vibration code on your own phone. Direction is the pulse count: ahead 1, left 2, right 3. Distance is how fast the group repeats.</p>
+
+  <section class="notice" aria-labelledby="notice-title">
+    <h2 id="notice-title">Before you start</h2>
+    <p>This is a training page for a demo. It is not a walking aid.</p>
+    <p>In Walk Guide the vibration comes from the paired phone, so this page uses the same pulse timing on the same kind of device. It cannot copy the strength presets of the Spectacles app: a web page can only switch the motor on and off. Distance is still carried by the repeat rate.</p>
+    <p id="support" class="muted"></p>
+  </section>
+
+  <section aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <fieldset>
+      <legend>Output</legend>
+      <label class="choice"><input type="radio" name="output" value="vibrate" checked> Vibration</label>
+      <label class="choice"><input type="radio" name="output" value="sound"> Sound clicks (for phones that cannot vibrate)</label>
+      <label class="choice"><input type="radio" name="output" value="both"> Both</label>
+    </fieldset>
+    <fieldset>
+      <legend>Gap between pulses</legend>
+      <label class="choice"><input type="radio" name="spacing" value="lens" checked> <span>As in the Lens (<span id="lens-spacing"></span> ms)</span></label>
+      <label class="choice"><input type="radio" name="spacing" value="250"> 250 ms</label>
+      <label class="choice"><input type="radio" name="spacing" value="350"> 350 ms</label>
+    </fieldset>
+    <p class="muted">The gap is an open question in the design. If you miscount at the Lens value, try a wider gap and note which one worked. With a wider gap the pause between repeats grows too, so the groups stay apart.</p>
+  </section>
+
+  <section aria-labelledby="explore-title">
+    <h2 id="explore-title">Explore</h2>
+    <p>Each button plays the pattern three times, as the Lens would repeat it.</p>
+    <div class="row" id="explore"></div>
+    <p class="status" id="explore-status" aria-live="polite"></p>
+    <div class="row"><button type="button" class="secondary" id="stop">Stop</button></div>
+  </section>
+
+  <section aria-labelledby="quiz-title">
+    <h2 id="quiz-title">Quiz: obstacles</h2>
+    <p>You will feel <span id="quiz-length"></span> random obstacle patterns. Answer the direction by the pulse count and the distance by the repeat rate. Keep the phone in your pocket or hand, and look away if you can.</p>
+    <div class="row"><button type="button" id="quiz-start" class="grow">Start quiz</button></div>
+    <div id="quiz" hidden>
+      <p class="status" id="quiz-progress" aria-live="polite"></p>
+      <div class="row"><button type="button" class="secondary grow" id="replay">Play again</button></div>
+      <fieldset style="margin-top:16px">
+        <legend>Direction</legend>
+        <div class="row" id="answer-direction"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Distance</legend>
+        <div class="row" id="answer-band"></div>
+      </fieldset>
+      <div class="row"><button type="button" class="grow" id="submit" disabled>Submit answer</button></div>
+      <p class="status" id="quiz-feedback" aria-live="assertive"></p>
+    </div>
+    <div id="result" hidden>
+      <p class="status" id="result-summary" aria-live="polite" tabindex="-1"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Quiz answers">
+        <table>
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Your answer</th><th scope="col">Result</th></tr></thead>
+          <tbody id="result-rows"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:12px">Copy this and paste it into the project notes or an issue, so the gap and count decision can use real data.</p>
+      <label for="result-text" class="muted">Result text</label>
+      <textarea id="result-text" readonly></textarea>
+      <div class="row" style="margin-top:10px"><button type="button" class="secondary" id="copy">Copy result</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="table-title">
+    <h2 id="table-title">The full code</h2>
+    <p class="muted">Generated from the Lens scripts (<code>planGuidanceHaptic</code>). Times are in milliseconds.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Pulse code table">
+      <table>
+        <thead><tr><th scope="col">Situation</th><th scope="col">Preset</th><th scope="col">Pulses</th><th scope="col">Length</th><th scope="col">Repeats every</th></tr></thead>
+        <tbody id="code-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script id="patterns" type="application/json">
+[{"id":"on-course","label":"On course","group":"route","direction":null,"band":null,"preset":"Select","count":1,"durationMs":80,"spacingMs":180,"intervalMs":3000},{"id":"route-left","label":"Route on the left","group":"route","direction":"left","band":null,"preset":"Tick","count":2,"durationMs":80,"spacingMs":180,"intervalMs":2000},{"id":"route-right","label":"Route on the right","group":"route","direction":"right","band":null,"preset":"Tick","count":3,"durationMs":80,"spacingMs":180,"intervalMs":2000},{"id":"obstacle-ahead-near","label":"Obstacle ahead, near","group":"obstacle","direction":"ahead","band":"near","preset":"VibrationHigh","count":1,"durationMs":120,"spacingMs":180,"intervalMs":700},{"id":"obstacle-ahead-mid","label":"Obstacle ahead, mid","group":"obstacle","direction":"ahead","band":"mid","preset":"VibrationMedium","count":1,"durationMs":120,"spacingMs":180,"intervalMs":1000},{"id":"obstacle-ahead-far","label":"Obstacle ahead, far","group":"obstacle","direction":"ahead","band":"far","preset":"VibrationLow","count":1,"durationMs":120,"spacingMs":180,"intervalMs":1500},{"id":"obstacle-left-near","label":"Obstacle on the left, near","group":"obstacle","direction":"left","band":"near","preset":"VibrationHigh","count":2,"durationMs":120,"spacingMs":180,"intervalMs":700},{"id":"obstacle-left-mid","label":"Obstacle on the left, mid","group":"obstacle","direction":"left","band":"mid","preset":"VibrationMedium","count":2,"durationMs":120,"spacingMs":180,"intervalMs":1000},{"id":"obstacle-left-far","label":"Obstacle on the left, far","group":"obstacle","direction":"left","band":"far","preset":"VibrationLow","count":2,"durationMs":120,"spacingMs":180,"intervalMs":1500},{"id":"obstacle-right-near","label":"Obstacle on the right, near","group":"obstacle","direction":"right","band":"near","preset":"VibrationHigh","count":3,"durationMs":120,"spacingMs":180,"intervalMs":700},{"id":"obstacle-right-mid","label":"Obstacle on the right, mid","group":"obstacle","direction":"right","band":"mid","preset":"VibrationMedium","count":3,"durationMs":120,"spacingMs":180,"intervalMs":1000},{"id":"obstacle-right-far","label":"Obstacle on the right, far","group":"obstacle","direction":"right","band":"far","preset":"VibrationLow","count":3,"durationMs":120,"spacingMs":180,"intervalMs":1500},{"id":"arrival","label":"Arrived","group":"event","direction":null,"band":null,"preset":"Success","count":1,"durationMs":300,"spacingMs":180,"intervalMs":0},{"id":"scan-lost","label":"Arm out of view","group":"event","direction":null,"band":null,"preset":"Error","count":1,"durationMs":250,"spacingMs":180,"intervalMs":0}]
+</script>
+<script>
+(function () {
+  "use strict";
+  var patterns = JSON.parse(document.getElementById("patterns").textContent);
+  var byId = {};
+  patterns.forEach(function (p) { byId[p.id] = p; });
+  var QUIZ_LENGTH = 12;
+  var REPEATS = 3;
+  var canVibrate = typeof navigator.vibrate === "function";
+  var audio = null;
+  var timers = [];
+
+  document.getElementById("support").textContent = canVibrate
+    ? "This browser can vibrate. Android phones with Chrome work best."
+    : "This browser cannot vibrate (for example Safari on iPhone). Use Sound clicks to hear the rhythm instead.";
+  if (!canVibrate) {
+    document.querySelector('input[name="output"][value="sound"]').checked = true;
+  }
+  document.getElementById("lens-spacing").textContent = patterns.length ? patterns[0].spacingMs : "?";
+  document.getElementById("quiz-length").textContent = QUIZ_LENGTH;
+
+  function choice(name) {
+    return document.querySelector('input[name="' + name + '"]:checked').value;
+  }
+
+  function spacingFor(p) {
+    var s = choice("spacing");
+    return s === "lens" ? p.spacingMs : Number(s);
+  }
+
+  // [on, off, on, off, ...] in ms, for REPEATS groups (events play once).
+  function timeline(p) {
+    var spacing = Math.max(spacingFor(p), p.durationMs + 20);
+    var groups = p.intervalMs > 0 ? REPEATS : 1;
+    var groupLength = (p.count - 1) * spacing + p.durationMs;
+    var interval = Math.max(p.intervalMs, groupLength + 2 * (spacing - p.durationMs));
+    var pulses = [];
+    for (var g = 0; g < groups; g++) {
+      for (var i = 0; i < p.count; i++) {
+        pulses.push({at: g * interval + i * spacing, length: p.durationMs});
+      }
+    }
+    return pulses;
+  }
+
+  function vibratePattern(pulses) {
+    var out = [];
+    var t = 0;
+    pulses.forEach(function (pulse, i) {
+      if (i > 0) { out.push(pulse.at - t); }
+      out.push(pulse.length);
+      t = pulse.at + pulse.length;
+    });
+    return out;
+  }
+
+  var PITCH = {VibrationLow: 330, VibrationMedium: 440, VibrationHigh: 620, Tick: 520, Select: 400, Success: 700, Error: 180};
+
+  function playSound(p, pulses) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { return; }
+    if (!audio) { audio = new Ctx(); }
+    if (audio.state === "suspended") { audio.resume(); }
+    var start = audio.currentTime + 0.05;
+    pulses.forEach(function (pulse) {
+      var osc = audio.createOscillator();
+      var gain = audio.createGain();
+      osc.type = p.preset === "Error" ? "square" : "sine";
+      osc.frequency.value = PITCH[p.preset] || 440;
+      var t0 = start + pulse.at / 1000;
+      var t1 = t0 + pulse.length / 1000;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t0);
+      osc.stop(t1 + 0.02);
+    });
+  }
+
+  function stop() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (canVibrate) { navigator.vibrate(0); }
+    if (audio) { audio.close(); audio = null; }
+  }
+
+  function play(p, onDone) {
+    stop();
+    var pulses = timeline(p);
+    var output = choice("output");
+    if ((output === "vibrate" || output === "both") && canVibrate) {
+      navigator.vibrate(vibratePattern(pulses));
+    }
+    if (output === "sound" || output === "both" || !canVibrate) {
+      playSound(p, pulses);
+    }
+    var last = pulses[pulses.length - 1];
+    if (onDone) { timers.push(setTimeout(onDone, last.at + last.length + 100)); }
+  }
+
+  // Explore buttons
+  var explore = document.getElementById("explore");
+  var exploreStatus = document.getElementById("explore-status");
+  patterns.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "secondary grow";
+    b.textContent = p.label;
+    b.addEventListener("click", function () {
+      exploreStatus.textContent = "Playing: " + p.label + " (" + p.count + (p.count === 1 ? " pulse" : " pulses") + ")";
+      play(p, function () { exploreStatus.textContent = "Done: " + p.label; });
+    });
+    explore.appendChild(b);
+  });
+  document.getElementById("stop").addEventListener("click", function () {
+    stop();
+    exploreStatus.textContent = "Stopped";
+  });
+
+  // Code table
+  var codeRows = document.getElementById("code-rows");
+  patterns.forEach(function (p) {
+    var tr = document.createElement("tr");
+    [p.label, p.preset, String(p.count), p.durationMs + " ms", p.intervalMs > 0 ? p.intervalMs + " ms" : "once"].forEach(function (text) {
+      var td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+    });
+    codeRows.appendChild(tr);
+  });
+
+  // Quiz
+  var DIRECTIONS = [["ahead", "1 pulse: ahead"], ["left", "2 pulses: left"], ["right", "3 pulses: right"]];
+  var BANDS = [["near", "Near (fast)"], ["mid", "Middle"], ["far", "Far (slow)"]];
+  var quizPool = patterns.filter(function (p) { return p.group === "obstacle"; });
+  var state = null;
+
+  function answerButtons(containerId, options, key) {
+    var box = document.getElementById(containerId);
+    options.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "secondary grow";
+      b.textContent = o[1];
+      b.setAttribute("aria-pressed", "false");
+      b.dataset.value = o[0];
+      b.addEventListener("click", function () {
+        if (!state) { return; }
+        state.answer[key] = o[0];
+        box.querySelectorAll("button").forEach(function (other) {
+          other.setAttribute("aria-pressed", other === b ? "true" : "false");
+        });
+        document.getElementById("submit").disabled = !(state.answer.direction && state.answer.band);
+      });
+      box.appendChild(b);
+    });
+  }
+  answerButtons("answer-direction", DIRECTIONS, "direction");
+  answerButtons("answer-band", BANDS, "band");
+
+  function resetAnswer() {
+    state.answer = {direction: null, band: null};
+    document.querySelectorAll("#answer-direction button, #answer-band button").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("submit").disabled = true;
+  }
+
+  function current() { return state.items[state.index]; }
+
+  function playCurrent() {
+    document.getElementById("quiz-progress").textContent = "Pattern " + (state.index + 1) + " of " + state.items.length + ": playing";
+    play(current(), function () {
+      document.getElementById("quiz-progress").textContent = "Pattern " + (state.index + 1) + " of " + state.items.length + ": answer now";
+    });
+  }
+
+  document.getElementById("quiz-start").addEventListener("click", function () {
+    var items = [];
+    for (var i = 0; i < QUIZ_LENGTH; i++) {
+      items.push(quizPool[Math.floor(Math.random() * quizPool.length)]);
+    }
+    state = {items: items, index: 0, results: [], answer: null};
+    resetAnswer();
+    document.getElementById("quiz").hidden = false;
+    document.getElementById("result").hidden = true;
+    document.getElementById("quiz-feedback").textContent = "";
+    playCurrent();
+  });
+
+  document.getElementById("replay").addEventListener("click", function () {
+    if (state) { playCurrent(); }
+  });
+
+  document.getElementById("submit").addEventListener("click", function () {
+    var p = current();
+    var a = state.answer;
+    var dirOk = a.direction === p.direction;
+    var bandOk = a.band === p.band;
+    state.results.push({pattern: p, answer: {direction: a.direction, band: a.band}, dirOk: dirOk, bandOk: bandOk});
+    var fb = document.getElementById("quiz-feedback");
+    fb.className = "status " + (dirOk && bandOk ? "good" : "bad");
+    fb.textContent = (dirOk ? "Direction right" : "Direction wrong") + ", " + (bandOk ? "distance right" : "distance wrong") + ". It was: " + p.label + ".";
+    state.index++;
+    if (state.index >= state.items.length) {
+      finish();
+      return;
+    }
+    resetAnswer();
+    timers.push(setTimeout(playCurrent, 1500));
+  });
+
+  function localDate() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function finish() {
+    stop();
+    document.getElementById("quiz").hidden = true;
+    var n = state.results.length;
+    var dir = state.results.filter(function (r) { return r.dirOk; }).length;
+    var band = state.results.filter(function (r) { return r.bandOk; }).length;
+    var spacing = choice("spacing") === "lens" ? (patterns[0].spacingMs + " ms (Lens)") : (choice("spacing") + " ms");
+    document.getElementById("result-summary").textContent =
+      "Direction " + dir + " of " + n + " right, distance " + band + " of " + n + " right.";
+    var rows = document.getElementById("result-rows");
+    rows.textContent = "";
+    var lines = [
+      "Walk Guide pulse trainer result",
+      "date: " + localDate(),
+      "output: " + choice("output") + (canVibrate ? "" : " (no vibration support)"),
+      "gap between pulses: " + spacing,
+      "direction correct: " + dir + "/" + n,
+      "distance correct: " + band + "/" + n,
+      "trials (pattern -> answer):"
+    ];
+    state.results.forEach(function (r) {
+      var tr = document.createElement("tr");
+      var answerText = r.answer.direction + ", " + r.answer.band;
+      [r.pattern.label, answerText, (r.dirOk ? "direction ok" : "direction wrong") + ", " + (r.bandOk ? "distance ok" : "distance wrong")].forEach(function (text) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+      lines.push("  " + r.pattern.id + " -> " + r.answer.direction + "/" + r.answer.band);
+    });
+    document.getElementById("result-text").value = lines.join("\n");
+    document.getElementById("result").hidden = false;
+    document.getElementById("result-summary").focus();
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = document.getElementById("result-text");
+    text.select();
+    var done = function () { document.getElementById("copy").textContent = "Copied"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text.value).then(done, function () { document.execCommand("copy"); done(); });
+    } else {
+      document.execCommand("copy");
+      done();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
   "private": true,
   "description": "Node unit tests for the pure logic modules of the Walk Guide Lens (no Lens Studio needed).",
   "scripts": {
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "patterns": "node --import tsx scripts/export-patterns.ts"
   },
   "devDependencies": {
     "tsx": "^4.19.0"

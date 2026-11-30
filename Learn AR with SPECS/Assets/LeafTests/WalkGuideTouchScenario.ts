@@ -40,9 +40,13 @@ export class WalkGuideTouchScenario extends Scenario {
     await sleep(500)
     expect(statusText().includes("On course")).toBe(true)
 
+    // While guiding, the 2-pulse confirmation for "Haptic only" holds off the guidance pattern until it is done.
     main.onPhoneLongPress()
+    await sleep(100)
+    expect(statusText().includes("Haptic: confirm (2x)")).toBe(true)
     await sleep(300)
     expect(statusText().includes("Alerts: Haptic only")).toBe(true)
+    expect(statusText().includes("Haptic: confirm")).toBe(false)
 
     main.onPhoneTap()
     await sleep(300)
