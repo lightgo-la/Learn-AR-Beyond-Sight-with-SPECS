@@ -86,4 +86,5 @@ Making a signal quiet is harder than making it loud. Deciding when the Lens stay
 
 - Started from a Lens Studio Spectacles project template. Template assets such as `Echopark.hdr` and the Snap packages in `Packages/` (Interaction Kit, UIKit, LEAF, Bitmoji and others) and `Plugins/` are from Snap and keep their own licenses.
 - All Walk Guide scripts, tests, sound effects, icon and documents were written for this contest and are MIT licensed.
+- The video narration is a synthetic voice (Microsoft en-US-AndrewNeural, generated with edge-tts) reading our own script.
 - No third-party trademarks or copyrighted music are used.

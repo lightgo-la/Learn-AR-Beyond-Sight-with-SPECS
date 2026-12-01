@@ -4,7 +4,7 @@ Record Lens Studio's Interactive Preview (SPECS 27, Sunlit Room) from a **landsc
 
 ## Recorded video
 
-`video/walk-guide-demo.mp4` (2:57, 1920 x 1080, not committed) is ready to upload. It is the real preview running the scripted demo on the left and a side panel with the chapter, the pulse code and the disclosures on the right, with an English voice (Windows speech synthesis) reading the narration points below. The Lens sounds were mixed in from the Lens's own sound files at the moments the Lens played them, because the preview froze while playing sound; the side panel says so. How to rebuild it: README, "Recording the video".
+`video/walk-guide-demo.mp4` (2:57, 1920 x 1080, not committed) is ready to upload. It is the real preview running the scripted demo on the left and a side panel with the chapter, the pulse code and the disclosures on the right, with a synthetic English male voice (Microsoft en-US-AndrewNeural) reading the narration points below. The Lens sounds were mixed in from the Lens's own sound files at the moments the Lens played them, because the preview froze while playing sound; the side panel says so. How to rebuild it: README, "Recording the video".
 
 ## Easiest way: the scripted demo
 

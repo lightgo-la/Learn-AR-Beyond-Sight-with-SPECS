@@ -70,7 +70,7 @@ The submission video (`video/walk-guide-demo.mp4`, 2:57, not committed) is the r
 
 1. In a scratch folder: `place.ps1 -X -7000 -Y 100 -Wd 3660 -Ht 1200` moves the Lens Studio window off-screen and makes the Preview panel about 720 x 1050. Nothing on the desktop is touched after that.
 2. Start `capture.ps1 -Seconds 190 -Fps 25 -CX 2926 -CY 106 -CW 720 -CH 1050 -OutDir frames` (it grabs the window with `PrintWindow`, so the window does not need to be visible), then run `walk-guide-demo` with `speed` = `1.3`, `muteAudio` = `1` and `__leaf__log_level` = `ERROR` (the default log level prints LEAF's run line over the preview).
-3. `restore.ps1 -X <x> -Y <y> -Wd <w> -Ht <h>` puts the window back. `tts.ps1` writes the narration from `narration.json`, and `python compose.py <Lens Studio log> walk-guide-demo.mp4` builds the video.
+3. `restore.ps1 -X <x> -Y <y> -Wd <w> -Ht <h>` puts the window back. `python tts_edge.py` writes the narration from `narration.json` with a Microsoft neural male voice (en-US-AndrewNeural, through edge-tts; this sends the narration text to Microsoft's speech service). `tts.ps1` is an offline fallback with the built-in Windows voice. Then `python compose.py <Lens Studio log> walk-guide-demo.mp4` builds the video.
 
 `muteAudio` = `1` makes the Lens log each sound (`[WalkGuideAudio] <track>`) instead of playing it, because the preview froze while playing sounds (see "Before you push"). `compose.py` then mixes the Lens's own sound files in at the logged times. The sounds in the video are therefore the right files at the right moments, but mono, not spatial.
 
