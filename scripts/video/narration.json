@@ -1,19 +1,27 @@
 [
  [
-  "Walk Guide: non-visual",
-  "Walk Guide is a Spectacles Lens demo of navigation cues for people with low vision, felt instead of read. It is not a real walking aid."
+  "@opening",
+  "With low vision, reading the street is the hard part. Walk Guide turns directions into pulses you feel, not text you read."
+ ],
+ [
+  "No phone in the preview",
+  "The preview cannot vibrate, so in this video every pulse is drawn as a bar and played as a soft buzz."
  ],
  [
   "1. Practice first",
   "Before walking, practice mode plays real obstacle patterns. You answer with as many phone taps as pulses you felt."
  ],
  [
-  "2. Check the road",
-  "Guidance starts from a button or a phone tap. On course, the Lens stays almost silent: one soft pulse every three seconds."
+  "A wrong answer",
+  "A wrong answer gets an error pulse, and the card shows what the pattern meant."
  ],
  [
-  "On course: one soft",
-  "The small light beside the status card only echoes each vibration for this video. A real user feels the pulses and never needs to look."
+  "Six patterns make a round",
+  "Six patterns make a round. A long press leaves early."
+ ],
+ [
+  "2. Check the road",
+  "Guidance starts from a button or a phone tap. On course, the Lens stays almost silent: one soft pulse every three seconds."
  ],
  [
   "3. Drift off course",
@@ -61,7 +69,7 @@
  ],
  [
   "Limits:",
-  "Vibration needs a paired phone and was not felt on Spectacles. Obstacles and the road are virtual stand-ins."
+  "Vibration needs a paired phone and was not felt on Spectacles. The road and obstacles are virtual: this is a demo, not a walking aid."
  ],
  [
   "Walk Guide - MIT",

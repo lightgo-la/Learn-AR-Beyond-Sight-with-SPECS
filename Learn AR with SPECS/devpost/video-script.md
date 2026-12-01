@@ -4,12 +4,12 @@ Record Lens Studio's Interactive Preview (SPECS 27, Sunlit Room) from a **landsc
 
 ## Recorded video
 
-`video/walk-guide-demo.mp4` (2:57, 1920 x 1080, not committed) is ready to upload. It is the real preview running the scripted demo on the left and a side panel with the chapter, the pulse code and the disclosures on the right, with a synthetic English male voice (Microsoft en-US-AndrewNeural) reading the narration points below. The Lens sounds were mixed in from the Lens's own sound files at the moments the Lens played them, because the preview froze while playing sound; the side panel says so. How to rebuild it: README, "Recording the video".
+`video/walk-guide-demo.mp4` (2:58, 1920 x 1080, not committed) and its subtitles `video/walk-guide-demo.srt` are ready to upload. An 8 s opening card states the problem; then the real preview runs the scripted demo on the left beside a side panel with the chapter, the pulse code, a vibration track (every pulse drawn and played as a short buzz) and the disclosures, with the narration burned in as subtitles at the bottom, with a synthetic English male voice (Microsoft en-US-AndrewNeural) reading the narration points below. The Lens sounds were mixed in from the Lens's own sound files at the moments the Lens played them, because the preview froze while playing sound; the side panel says so. How to rebuild it: README, "Recording the video".
 
 ## Easiest way: the scripted demo
 
 1. Refresh the Preview panel (Interactive, Sunlit Room source).
-2. Open the LEAF panel, list scenarios, run `walk-guide-demo` with parameter `speed` = `1.3`. It took 2:48 before the practice chapter was added (measured 167.7 s on 2026-12-01) and about 2:51 with it (estimated; see the README note on preview freezes during sound). The demo sets up its own course layout, so moving objects in the scene does not change it.
+2. Open the LEAF panel, list scenarios, run `walk-guide-demo`. It takes 165.6 s at the default speed (measured on 2026-12-01). The demo sets up its own course layout, so moving objects in the scene does not change it.
 3. Start screen recording just before pressing run. Captions on screen name each chapter, so narration can be short.
 
 The demo moves the course around a standing user, so the camera never moves. Hand and phone inputs are simulated inside the scenario and the captions say so.
@@ -17,7 +17,7 @@ The demo moves the course around a standing user, so the camera never moves. Han
 | Chapter (caption) | What the viewer sees |
 |---|---|
 | Intro | Demo notice, status card, pulse light legend |
-| 1. Practice | Practice button, one obstacle pattern, the right number of simulated phone taps, "Correct", long press leaves |
+| 1. Practice | Practice button, three obstacle patterns answered with simulated phone taps: "Correct", a deliberate wrong answer ("Not quite" and an error pulse), "Correct", then a long press leaves |
 | 2. Check road, start | "On course", one weak pulse every 3 s |
 | 3. Drift off course | "Haptic: route right (3x)", then "route left (2x)", then back |
 | 4. Alert mode | Both, Haptic only, Sound only on the status card |
@@ -35,7 +35,7 @@ Because the preview cannot vibrate, a small light beside the status card flashes
 
 The light is still something to look at. To show the signal the way a user gets it, film a phone lying on a table running the pulse trainer (`docs/pulse-trainer/index.html`, Android with Chrome). The motor buzz is audible, so the viewer hears one, two and three pulses and the faster repeat of a near obstacle. Play "Obstacle on the left, mid" and then "Obstacle on the right, near". Keep the room quiet and the phone on a hard surface.
 
-Say what it is: "This is the same pulse timing on a phone, the device that vibrates in Walk Guide. It is not the Spectacles app, so the strength presets are not reproduced." The demo alone is about 2:51, so adding this segment leaves almost no room: trim the limits and license captions, or record the demo segment without the intro, to stay under 3:00.
+Say what it is: "This is the same pulse timing on a phone, the device that vibrates in Walk Guide. It is not the Spectacles app, so the strength presets are not reproduced." The recorded video is already 2:58, so adding this segment leaves no room: trim the limits and license captions, or record the demo segment without the intro, to stay under 3:00.
 
 ## Narration points
 

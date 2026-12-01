@@ -154,7 +154,8 @@ export class WalkGuideMain extends BaseScriptComponent {
 
   // For recording the preview: on some machines the Lens Studio preview freezes for seconds while it plays
   // sounds. Muted, the Lens still decides every sound as usual but logs it ("[WalkGuideAudio] <track>")
-  // instead of playing it, so the sound can be mixed into the recording afterwards.
+  // instead of playing it, so the sound can be mixed into the recording afterwards. It also logs each
+  // vibration ("[WalkGuidePulse] <kind>") so the video can show and sound the pulses the preview cannot send.
   debugMuteAudio(muted: boolean): void {
     this.audioMuted = muted
   }
@@ -194,6 +195,9 @@ export class WalkGuideMain extends BaseScriptComponent {
     this.haptics.setPulseListener((kind) => {
       if (this.ui) {
         this.ui.flashPulse(kind)
+      }
+      if (this.audioMuted) {
+        console.log("[WalkGuidePulse] " + kind)
       }
     })
     this.pointer = new HandPointer()

@@ -51,7 +51,7 @@ If no phone is connected, the default "both" mode falls back to sound so the on-
 
 **LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (23 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
 
-**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (about 2:51 at that speed with the practice chapter, estimated from caption timestamps; see the note below) to play the whole story with captions for the video. The captions come from the demo only.
+**Scripted demo:** run `walk-guide-demo` (165.6 s at the default `speed` = `1` on 2026-12-01, 0 failed checks) to play the whole story with captions for the video. The captions come from the demo only.
 
 ## Before you push
 
@@ -60,19 +60,19 @@ CI runs only the Node tests. LEAF needs a running Lens Studio, so it is a manual
 1. `npm test` (unit tests, QC at 1,000 cases per rule, pulse trainer sync). If you changed `WalkGuidePlan.ts` or `WalkGuideConfig.ts`, run `npm run patterns` first.
 2. For a full QC pass: `QC_RUNS=10000 npm test`.
 3. In Lens Studio, with the Preview panel running on Interactive input, run all 23 LEAF scenarios.
-4. If you touched the scene, the demo or anything it shows, run `walk-guide-demo` with `speed` = `1.3`. The Lens Studio log ends with `[Demo] elapsed ... failed checks 0`; keep it under 3 minutes.
+4. If you touched the scene, the demo or anything it shows, run `walk-guide-demo`. The Lens Studio log ends with `[Demo] elapsed ... failed checks 0`; keep it under 3 minutes.
 
 Known preview problem (2026-12-01): the preview sometimes froze for 9 to 50 s while the guidance sounds were playing. When a freeze hits a script, Lens Studio stops it with `Javascript execution has timed out`, guidance stops updating, and every later demo check fails. A probe that glided the course for 45 s froze in 2 of 3 runs with guidance sounds playing and in neither run without sound; on that machine the Windows audio engine (`audiodg`) was busy even at idle. The demo with the practice chapter has not passed end to end yet for this reason. If the log shows that error, check the audio output setup (for example a virtual mixer device) and run again before looking for a bug in the Lens.
 
 ## Recording the video
 
-The submission video (`video/walk-guide-demo.mp4`, 2:57, not committed) is the real Lens Studio preview running `walk-guide-demo`, with a side panel, English narration and the Lens sounds. `scripts/video/` rebuilds it on Windows (Pillow, numpy, ffmpeg):
+The submission video (`video/walk-guide-demo.mp4`, 2:58, not committed, with `walk-guide-demo.srt` subtitles) opens with an 8 s card on the problem, then shows the real Lens Studio preview running `walk-guide-demo` beside a side panel, with English narration, burned-in narration subtitles, the Lens sounds and a vibration track that draws and buzzes every pulse. `scripts/video/` rebuilds it on Windows (Pillow, numpy, ffmpeg):
 
 1. In a scratch folder: `place.ps1 -X -7000 -Y 100 -Wd 3660 -Ht 1200` moves the Lens Studio window off-screen and makes the Preview panel about 720 x 1050. Nothing on the desktop is touched after that.
-2. Start `capture.ps1 -Seconds 190 -Fps 25 -CX 2926 -CY 106 -CW 720 -CH 1050 -OutDir frames` (it grabs the window with `PrintWindow`, so the window does not need to be visible), then run `walk-guide-demo` with `speed` = `1.3`, `muteAudio` = `1` and `__leaf__log_level` = `ERROR` (the default log level prints LEAF's run line over the preview).
-3. `restore.ps1 -X <x> -Y <y> -Wd <w> -Ht <h>` puts the window back. `python tts_edge.py` writes the narration from `narration.json` with a Microsoft neural male voice (en-US-AndrewNeural, through edge-tts; this sends the narration text to Microsoft's speech service). `tts.ps1` is an offline fallback with the built-in Windows voice. Then `python compose.py <Lens Studio log> walk-guide-demo.mp4` builds the video.
+2. Start `capture.ps1 -Seconds 185 -Fps 25 -CX 2926 -CY 106 -CW 720 -CH 1050 -OutDir frames` (it grabs the window with `PrintWindow`, so the window does not need to be visible), then run `walk-guide-demo` with `muteAudio` = `1` and `__leaf__log_level` = `ERROR` (the default log level prints LEAF's run line over the preview).
+3. `restore.ps1 -X <x> -Y <y> -Wd <w> -Ht <h>` puts the window back. `python tts_edge.py` writes the narration from `narration.json` with a Microsoft neural male voice (en-US-AndrewNeural, through edge-tts; this sends the narration text to Microsoft's speech service), plus the time of every spoken word for the subtitles. `tts.ps1` is an offline fallback with the built-in Windows voice. Then `python compose.py <Lens Studio log> walk-guide-demo.mp4` draws every frame and builds the video and the `.srt` file. The first narration line (`@opening`) plays over the opening card; the others start at their demo caption.
 
-`muteAudio` = `1` makes the Lens log each sound (`[WalkGuideAudio] <track>`) instead of playing it, because the preview froze while playing sounds (see "Before you push"). `compose.py` then mixes the Lens's own sound files in at the logged times. The sounds in the video are therefore the right files at the right moments, but mono, not spatial.
+`muteAudio` = `1` makes the Lens log each sound (`[WalkGuideAudio] <track>`) instead of playing it, because the preview froze while playing sounds (see "Before you push"). `compose.py` then mixes the Lens's own sound files in at the logged times. The sounds in the video are therefore the right files at the right moments, but mono, not spatial. With `muteAudio` the Lens also logs each vibration (`[WalkGuidePulse] <kind>`); the video draws those pulses on a 3 s track with the pattern read out ("3 pulses - right, medium") and plays each one as a short synthetic buzz, since the preview cannot vibrate.
 
 ## Pulse trainer
 
