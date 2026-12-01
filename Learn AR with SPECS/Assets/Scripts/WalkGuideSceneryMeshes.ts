@@ -6,6 +6,7 @@
 // far side of the road facing them, and a pole on the near side, beside the crossing rather than on the
 // tactile path, that carries the accessible push button and the signal head for people coming the other way.
 import {mix, noise, Part, RGB, scale, seeded} from "./WalkGuideMeshKit"
+import {SIGNAL_BARS} from "./WalkGuideSignal"
 
 const ORANGE: RGB = [0.98, 0.34, 0.04]
 const REFLECTIVE: RGB = [0.97, 0.97, 0.95]
@@ -68,6 +69,9 @@ export const LAMP_VERGE_OFFSET = 14
 const POLE_HEIGHT = 300
 const HEAD_HEIGHT = 250
 const APS_HEIGHT = 110
+// The signal across the road stands on the far paving; the near pole's anchor (Target) is 40 cm above the ground.
+const FAR_SIGNAL_Z = FAR_KERB - 45
+const NEAR_SIGNAL_FLOOR = -40
 
 function clamp01(t: number): number {
   return Math.min(1, Math.max(0, t))
@@ -156,6 +160,58 @@ function pictogram(part: Part, pattern: string[], cx: number, cy: number, z: num
   }
 }
 
+interface HeadLayout {
+  y: number
+  z: number
+  front: number
+  countdownX: number
+}
+
+function headLayout(x: number, floorY: number, z: number, facing: number): HeadLayout {
+  const hz = z + facing * 15
+  return {y: floorY + HEAD_HEIGHT, z: hz, front: hz + facing * 10, countdownX: x - 27}
+}
+
+// Bar 0 is the bottom one, the last to go out.
+function barY(head: HeadLayout, bar: number): number {
+  return head.y + 25 - (SIGNAL_BARS - 1 - bar) * 5.6
+}
+
+const LAMPS: {dy: number; back: RGB; dim: RGB; lit: RGB; figure: string[]}[] = [
+  {dy: 15, back: [0.16, 0.04, 0.04], dim: [0.3, 0.07, 0.05], lit: [1, 0.24, 0.14], figure: STANDING},
+  {dy: -15, back: [0.05, 0.16, 0.09], dim: [0.08, 0.24, 0.13], lit: [0.55, 1, 0.65], figure: WALKING},
+]
+const BAR_LIT: RGB = [0.5, 1, 0.6]
+
+export interface SignalLights {
+  stop: RenderMesh
+  walk: RenderMesh
+  bars: RenderMesh[]
+}
+
+// The lit parts of a signal head as separate meshes, so a script can switch them (see WalkGuideSignal).
+// They sit just in front of the unlit figure and bars of signalPole() and cover them when shown.
+function signalLights(x: number, floorY: number, z: number, facing: number): SignalLights {
+  const head = headLayout(x, floorY, z, facing)
+  const lamp = (index: number): RenderMesh => {
+    const part = new Part()
+    part.emissive = true
+    const l = LAMPS[index]
+    pictogram(part, l.figure, x, head.y + l.dy, head.front + facing * 1.15, 2.4, l.lit, facing)
+    return part.build()
+  }
+  const stop = lamp(0)
+  const walk = lamp(1)
+  const bars: RenderMesh[] = []
+  for (let i = 0; i < SIGNAL_BARS; i++) {
+    const part = new Part()
+    part.emissive = true
+    part.panel(head.countdownX, barY(head, i), head.front + facing * 0.15, 7, 1.7, BAR_LIT, facing)
+    bars.push(part.build())
+  }
+  return {stop: stop, walk: walk, bars: bars}
+}
+
 // A pedestrian signal pole: base plate, 3 m shaft, a two-lamp signal head with visors and a countdown bar
 // display facing headFacing (+1 = +z), and optionally an accessible push button box facing apsFacing.
 function signalPole(part: Part, x: number, floorY: number, z: number, headFacing: number, apsFacing: number): void {
@@ -176,32 +232,25 @@ function signalPole(part: Part, x: number, floorY: number, z: number, headFacing
   part.lathe(shaft.map((p) => [p[0], floorY + p[1]] as [number, number]), POLE_METAL, 20, x, 0, z, [0.75, 0.8, 0.85, 0.95, 1, 1, 1, 1])
 
   const f = headFacing
-  const headY = floorY + HEAD_HEIGHT
-  const hz = z + f * 15
+  const head = headLayout(x, floorY, z, f)
   // Mounting bracket and housing.
-  part.box(x, headY, z + f * 4, 3, 20, 3, POLE_METAL)
-  part.box(x, headY, hz, 16, 32, 10, HOUSING)
+  part.box(x, head.y, z + f * 4, 3, 20, 3, POLE_METAL)
+  part.box(x, head.y, head.z, 16, 32, 10, HOUSING)
   part.grain = 0
-  const front = hz + f * 10
-  const lenses: [number, RGB, RGB, string[]][] = [
-    [15, [0.16, 0.04, 0.04], [0.42, 0.08, 0.06], STANDING],
-    [-15, [0.05, 0.16, 0.09], [0.55, 1, 0.65], WALKING],
-  ]
-  for (const [dy, back, lit, figure] of lenses) {
-    part.box(x, headY + dy, front + f * 0.5, 12, 12, 0.5, back)
-    pictogram(part, figure, x, headY + dy, front + f * 1.05, 2.4, lit, f)
+  for (const lamp of LAMPS) {
+    part.box(x, head.y + lamp.dy, head.front + f * 0.5, 12, 12, 0.5, lamp.back)
+    // The unlit figure stays faintly visible behind the lens, as on a real signal.
+    pictogram(part, lamp.figure, x, head.y + lamp.dy, head.front + f * 1.05, 2.4, lamp.dim, f)
     // Visor over each lamp.
-    part.box(x, headY + dy + 13, front + f * 5, 13, 0.6, 5, VISOR)
+    part.box(x, head.y + lamp.dy + 13, head.front + f * 5, 13, 0.6, 5, VISOR)
     for (const side of [-1, 1]) {
-      part.box(x + side * 12.6, headY + dy + 6.5, front + f * 5, 0.6, 6.5, 5, VISOR)
+      part.box(x + side * 12.6, head.y + lamp.dy + 6.5, head.front + f * 5, 0.6, 6.5, 5, VISOR)
     }
   }
-  // Countdown display beside the head: ten bars, the lower six still lit.
-  const cx = x - 27
-  part.box(cx, headY, hz, 10, 32, 10, HOUSING)
-  for (let i = 0; i < 10; i++) {
-    const lit = i >= 4
-    part.panel(cx, headY + 25 - i * 5.6, front + f * 0.05, 7, 1.7, lit ? [0.5, 1, 0.6] : [0.05, 0.14, 0.08], f)
+  // Countdown display beside the head: ten bars, drawn unlit here; signalLights() makes the lit ones.
+  part.box(head.countdownX, head.y, head.z, 10, 32, 10, HOUSING)
+  for (let i = 0; i < SIGNAL_BARS; i++) {
+    part.panel(head.countdownX, barY(head, i), head.front + f * 0.05, 7, 1.7, [0.05, 0.14, 0.08], f)
   }
 
   if (apsFacing !== 0) {
@@ -365,8 +414,19 @@ export function sidewalk(): RenderMesh {
     }
   }
   warningBand(part, tileTop, FAR_KERB - WARNING_GAP - WARNING_DEPTH / 2)
-  signalPole(part, SIGNAL_OFFSET_X, floor, FAR_KERB - 45, 1, 0)
+  signalPole(part, SIGNAL_OFFSET_X, floor, FAR_SIGNAL_Z, 1, 0)
   return part.build()
+}
+
+
+// Lit parts of the signal across the road (part of the sidewalk mesh on RouteLine).
+export function farSignalLights(): SignalLights {
+  return signalLights(SIGNAL_OFFSET_X, -0.5, FAR_SIGNAL_Z, 1)
+}
+
+// Lit parts of the near-side signal on the Target anchor.
+export function nearSignalLights(): SignalLights {
+  return signalLights(SIGNAL_OFFSET_X, NEAR_SIGNAL_FLOOR, SIGNAL_OFFSET_Z, -1)
 }
 
 export function cone(): RenderMesh {
@@ -449,10 +509,10 @@ export function bin(): RenderMesh {
 
 // The near-side signal pole on the Target anchor: its head faces across the road (away from the walker),
 // and its accessible push button box faces the walker as they arrive.
+
 export function signal(): RenderMesh {
   const part = new Part()
-  const floor = -40
-  signalPole(part, SIGNAL_OFFSET_X, floor, SIGNAL_OFFSET_Z, -1, 1)
+  signalPole(part, SIGNAL_OFFSET_X, NEAR_SIGNAL_FLOOR, SIGNAL_OFFSET_Z, -1, 1)
   return part.build()
 }
 

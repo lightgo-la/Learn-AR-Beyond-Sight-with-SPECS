@@ -79,6 +79,8 @@ export class Part {
   // Surface grain: albedo varies by +/- grain with noise of this feature size (cm).
   grain: number = 0
   grainScale: number = 10
+  // Light sources (signal lamps): the color is written as is, with no lighting, occlusion or grain.
+  emissive: boolean = false
 
   private builder: MeshBuilder
   private indices: number[] = []
@@ -332,6 +334,11 @@ export class Part {
   }
 
   private vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, albedo: RGB, ao: number): void {
+    if (this.emissive) {
+      this.builder.appendVerticesInterleaved([x, y, z, nx, ny, nz, albedo[0], albedo[1], albedo[2], 1])
+      this.count++
+      return
+    }
     let occlusion = ao
     if (!isNaN(this.floorY)) {
       const t = Math.min(1, Math.max(0, (y - this.floorY) / FLOOR_AO_CM))

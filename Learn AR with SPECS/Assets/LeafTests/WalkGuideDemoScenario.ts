@@ -94,7 +94,24 @@ export class WalkGuideDemoScenario extends Scenario {
     caption("No phone in the preview: the pulse indicator shows each vibration")
     await this.beat(6)
 
-    caption("1. Check the road, then start guidance")
+    caption("1. Practice first: feel a pattern, answer with phone taps")
+    await pressButton("PracticeButtonHost")
+    await this.beat(4)
+    this.check("practice asks", statusText().includes("Practice 1 of"))
+    caption("Answer with the pulse count you felt (taps simulated)")
+    const expected = main.debugPracticeScore().expected
+    for (let t = 0; t < expected; t++) {
+      main.onPhoneTap()
+      await sleep(150)
+    }
+    await this.beat(3)
+    this.check("practice answer", statusText().includes("Correct: obstacle"))
+    main.onPhoneLongPress()
+    caption("Long press leaves practice")
+    await this.beat(2)
+    this.check("practice left", !main.debugPracticeScore().running)
+
+    caption("2. Check the road, then start guidance")
     await pressButton("CheckButtonHost")
     await this.beat(2)
     await pressButton("StartButtonHost")
@@ -103,7 +120,7 @@ export class WalkGuideDemoScenario extends Scenario {
     await this.beat(16)
     this.check("on course", statusText().includes("On course"))
 
-    caption("2. Drift off course: the pulse count says which way to turn")
+    caption("3. Drift off course: the pulse count says which way to turn")
     await this.glide(course, 0, 150, 5)
     caption("Route on the right: 3 pulses")
     await this.beat(8)
@@ -116,7 +133,7 @@ export class WalkGuideDemoScenario extends Scenario {
     caption("Back on course")
     await this.beat(3)
 
-    caption("3. Alert mode: Both, Haptic only or Sound only")
+    caption("4. Alert mode: Both, Haptic only or Sound only")
     await pressButton("ModeButtonHost")
     caption("Haptic only: silent, vibration carries everything")
     await this.beat(6)
@@ -130,7 +147,7 @@ export class WalkGuideDemoScenario extends Scenario {
     await this.beat(4)
     this.check("both", statusText().includes("Alerts: Both"))
 
-    caption("4. Arm scan: point like a cane to probe a direction")
+    caption("5. Arm scan: point like a cane to probe a direction")
     const hand = LeafHandInteractor.get("right")
     const sideX = -user.fz
     const sideZ = user.fx
@@ -162,7 +179,7 @@ export class WalkGuideDemoScenario extends Scenario {
     course.release("ObstacleA")
     await this.beat(3)
 
-    caption("5. Phone: tap stops or starts, long press changes mode")
+    caption("6. Phone: tap stops or starts, long press changes mode")
     main.onPhoneTap()
     await this.beat(4)
     this.check("phone stop", !statusText().includes("On course"))
@@ -176,7 +193,7 @@ export class WalkGuideDemoScenario extends Scenario {
     main.onPhoneLongPress()
     await this.beat(2)
 
-    caption("6. Obstacles: pulse count is direction, strength is distance")
+    caption("7. Obstacles: pulse count is direction, strength is distance")
     await this.beat(3)
     await this.glide(course, 210, 0, 20)
     caption("Obstacle on the right: 3 pulses, faster as it gets close")
@@ -194,15 +211,15 @@ export class WalkGuideDemoScenario extends Scenario {
     course.release("ObstacleB")
     await this.glide(course, 330, 0, 12)
 
-    caption("7. Arrival: a success pulse and a short rising tone")
+    caption("8. Arrival: a success pulse and a short rising tone")
     await this.glide(course, 450, 0, 14)
     await this.beat(8)
     this.check("arrived", statusText().includes("Arrived"))
 
     caption("Limits: vibration needs a paired phone, recognition is simulated")
-    await this.beat(8)
-    caption("Walk Guide - MIT licensed demo for Learn AR with SPECS")
     await this.beat(6)
+    caption("Walk Guide - MIT licensed demo for Learn AR with SPECS")
+    await this.beat(4)
     caption("")
 
     const counts = main.debugCounts()

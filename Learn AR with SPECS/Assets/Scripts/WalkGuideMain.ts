@@ -33,9 +33,10 @@ import {
   planGuidanceHaptic,
   readObstacle,
 } from "./WalkGuidePlan"
+import {PRACTICE_FEEDBACK_SECONDS, PracticeAnswer, PracticeSession} from "./WalkGuidePractice"
 import {RouteState, computeRoute} from "./WalkGuideRoute"
 import {HandPointer, SCAN_LOOKAHEAD_CM, ScanResult, ScanTracker, classifyScan, scanBand} from "./WalkGuideScan"
-import {PhoneInput} from "./WalkGuideTouch"
+import {PhoneInput, TapCounter} from "./WalkGuideTouch"
 import {WalkGuideUI} from "./WalkGuideUI"
 
 @component
@@ -74,6 +75,11 @@ export class WalkGuideMain extends BaseScriptComponent {
   private scanTracker: ScanTracker = new ScanTracker()
   private cueLabel: string = ""
 
+  private practice: PracticeSession | null = null
+  private practiceTaps: TapCounter = new TapCounter()
+  private practiceNextAt: number = 0
+  private practiceLines: string[] = []
+
   private haptics: HapticPlayer | null = null
   private phoneInput: PhoneInput | null = null
   private pointer: HandPointer | null = null
@@ -93,6 +99,11 @@ export class WalkGuideMain extends BaseScriptComponent {
   }
 
   onPhoneTap(): void {
+    if (this.practice) {
+      // In practice the taps are the answer: as many taps as pulses felt.
+      this.practiceTaps.tap(getTime() * 1000)
+      return
+    }
     const wasGuiding = this.guiding
     this.toggleGuide()
     if (wasGuiding) {
@@ -101,11 +112,42 @@ export class WalkGuideMain extends BaseScriptComponent {
   }
 
   onPhoneLongPress(): void {
+    if (this.practice) {
+      this.endPractice(["Practice stopped"])
+      this.confirmHaptic("low", 1)
+      return
+    }
     this.toggleMode()
     if (hapticActive(this.mode)) {
       this.confirmHaptic("select", MODE_ORDER.indexOf(this.mode) + 1)
     } else {
       this.pulse(this.targetAudio, this.onCourseTrack)
+    }
+  }
+
+  // Starts practice, or ends it if it is running (Practice button).
+  togglePractice(): void {
+    if (this.practice) {
+      this.endPractice(["Practice stopped"])
+      return
+    }
+    if (this.guiding) {
+      this.stopGuide()
+    }
+    this.practice = new PracticeSession()
+    this.practiceTaps.reset()
+    this.practiceNextAt = 0
+    this.practiceLines = ["Practice: feel a pattern, then answer"]
+  }
+
+  // expected: pulse count of the pattern waiting for an answer, or 0 between questions.
+  debugPracticeScore(): {asked: number; correct: number; running: boolean; expected: number} {
+    const practice = this.practice
+    return {
+      asked: practice ? practice.asked : 0,
+      correct: practice ? practice.correct : 0,
+      running: practice !== null,
+      expected: practice && practice.current ? practice.current.count : 0,
     }
   }
 
@@ -158,6 +200,7 @@ export class WalkGuideMain extends BaseScriptComponent {
         () => this.toggleGuide(),
         () => this.checkRoad(),
         () => this.toggleMode(),
+        () => this.togglePractice(),
       )
     } else {
       console.error("[WalkGuideMain] ui is not wired")
@@ -184,6 +227,9 @@ export class WalkGuideMain extends BaseScriptComponent {
   }
 
   private toggleGuide(): void {
+    if (this.practice) {
+      this.endPractice([])
+    }
     if (this.guiding) {
       this.stopGuide()
       return
@@ -305,6 +351,10 @@ export class WalkGuideMain extends BaseScriptComponent {
     if (this.haptics) {
       this.haptics.update(now)
     }
+    if (this.practice) {
+      this.updatePractice(this.practice, now)
+      return
+    }
     if (!this.guiding) {
       return
     }
@@ -355,6 +405,63 @@ export class WalkGuideMain extends BaseScriptComponent {
       lines.push("No haptic link: using sound")
     }
     this.showStatus(lines)
+  }
+
+  // Practice plays one obstacle pattern, repeating as it would on the street, until the phone taps answer it.
+  // Practice always uses vibration (the pulse light echoes it), whatever the alert mode, because it teaches the vibration code.
+  private updatePractice(practice: PracticeSession, now: number): void {
+    const taps = this.practiceTaps.poll(now * 1000)
+    const question = practice.current
+    if (question) {
+      if (taps > 0) {
+        this.onPracticeAnswer(practice.answer(taps) as PracticeAnswer, now)
+      } else if (this.haptics) {
+        this.haptics.repeat(question.key, question.kind, question.count, question.duration, HAPTIC_SPACING, question.interval, now)
+      }
+    } else if (now >= this.practiceNextAt) {
+      if (practice.asked >= practice.total) {
+        this.endPractice(["Practice done: " + practice.correct + " of " + practice.total + " correct"])
+        return
+      }
+      if (practice.next() === null) {
+        this.endPractice([])
+        return
+      }
+      if (this.haptics) {
+        this.haptics.resetPattern()
+      }
+      this.practiceLines = [
+        "Practice " + practice.asked + " of " + practice.total + ": which way is the obstacle?",
+        "Answer with phone taps: 1 ahead, 2 left, 3 right",
+      ]
+    }
+    const lines = this.practiceLines.slice()
+    if (this.haptics && !this.haptics.isReachable()) {
+      lines.push("No phone linked: the pulse light shows the pattern")
+    }
+    this.showStatus(lines)
+  }
+
+  private onPracticeAnswer(result: PracticeAnswer, now: number): void {
+    const label = result.question.label
+    if (this.haptics) {
+      this.haptics.cancel()
+      this.haptics.cue(result.correct ? "success" : "error", 1, now, HAPTIC_ARRIVAL_DURATION, HAPTIC_SPACING)
+    }
+    this.practiceLines = result.correct
+      ? ["Correct: " + label]
+      : ["Not quite: it was " + label, "You tapped " + result.taps + " time" + (result.taps === 1 ? "" : "s")]
+    this.practiceNextAt = now + PRACTICE_FEEDBACK_SECONDS
+  }
+
+  private endPractice(lines: string[]): void {
+    this.practice = null
+    this.practiceTaps.reset()
+    if (this.haptics) {
+      this.haptics.cancel()
+      this.haptics.resetPattern()
+    }
+    this.showStatus(lines.concat(this.idleLines()))
   }
 
   private updateRouteAudio(onCourse: boolean, route: RouteState, startY: number, sound: boolean, now: number): void {

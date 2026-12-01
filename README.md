@@ -25,7 +25,8 @@ Demo video plan: [`Learn AR with SPECS/devpost/video-script.md`](Learn%20AR%20wi
 | Start/Stop | Start or stop guidance |
 | Check road | Shows the current road name (a hard-coded stand-in) |
 | Alert mode | Cycles Both, Haptic only, Sound only |
-| Phone tap / long press | Start-stop / change mode (needs a paired phone) |
+| Practice | Plays six obstacle patterns; answer each with phone taps (1 ahead, 2 left, 3 right). Long press leaves practice |
+| Phone tap / long press | Start-stop / change mode (needs a paired phone). In practice: taps answer, long press leaves |
 | Arm extended | Pointing scan (needs hand tracking) |
 
 ## What is real and what is not
@@ -35,7 +36,7 @@ Demo video plan: [`Learn AR with SPECS/devpost/video-script.md`](Learn%20AR%20wi
 | Direction, distance and mode logic | Verified in the preview by LEAF tests |
 | Vibration requests | **Not runnable in the preview.** The preset, length and timing of every pulse that would reach the phone are checked by unit tests with a recording stand-in |
 | Vibration feel | Not felt on Spectacles. The same timing can be felt on an Android phone with the [pulse trainer](docs/pulse-trainer/index.html), without the strength presets |
-| Phone touch input | Gesture logic is unit-tested. Real touch events are unverified |
+| Phone touch input | Gesture logic and tap counting for practice answers are unit-tested. Real touch events are unverified |
 | Sound direction | Spatial audio settings are verified. Listening was not done |
 | Obstacle and road recognition | **Simulated** with virtual objects |
 | Arm scan | Verified with a simulated hand over roughly ±12°, and the angle logic over a full ±90° sweep in unit tests. Wide real arm sweeps are unverified. Hand tracking only works inside the glasses camera view, so a lost hand gives one Error pulse and "Scan: arm out of view" |
@@ -44,13 +45,13 @@ If no phone is connected, the default "both" mode falls back to sound so the on-
 
 ## Tests
 
-**Node unit tests** (no Lens Studio needed, run in CI): `npm install` then `npm test`. They cover route, haptic plan, alert mode, scan and touch logic, and record the exact haptic requests (preset, length, start time) to check priority cut-off, confirmation cues and that every pattern stays countable. Each of 8 deliberately injected faults made them fail.
+**Node unit tests** (no Lens Studio needed, run in CI): `npm install` then `npm test`. They cover route, haptic plan, alert mode, scan, touch and practice logic, the signal cycle, and record the exact haptic requests (preset, length, start time) to check priority cut-off, confirmation cues and that every pattern stays countable. Each of 8 deliberately injected faults made them fail.
 
-**Property-based QC** (`tests/qc.test.ts`, part of `npm test`): 16 rules from the design brief are checked against reference models on random cases: direction code, obstacle priority and bands, gaze and scan cones, route geometry and look-ahead, lost-hand timing, touch gestures, alert modes, the haptic player's timeline, and the pulse trainer rows. CI runs 1,000 cases per rule. For a full pass run `QC_RUNS=10000 npm test`; `QC_SEED` reproduces a run. On 2026-12-01, 10,000 cases per rule on three seeds (480,000 cases) passed, and the QC caught 23 of 24 injected faults (the one it missed only changes behavior at exactly 150 cm).
+**Property-based QC** (`tests/qc.test.ts`, part of `npm test`): 17 rules from the design brief are checked against reference models on random cases: direction code, obstacle priority and bands, gaze and scan cones, route geometry and look-ahead, lost-hand timing, touch gestures, alert modes, the haptic player's timeline, and the pulse trainer rows. CI runs 1,000 cases per rule. For a full pass run `QC_RUNS=10000 npm test`; `QC_SEED` reproduces a run. On 2026-12-01, 10,000 cases per rule on three seeds (480,000 cases) passed, and the QC caught 23 of 24 injected faults (the one it missed only changes behavior at exactly 150 cm).
 
-**LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (21 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
+**LEAF scenarios** live in `Learn AR with SPECS/Assets/LeafTests/` (23 scenarios plus the demo, all passing in the preview when last run). To run them, open the LEAF panel, make sure the Preview panel is running with an Interactive input, list the scenarios first, then run them one at a time. The first run right after a refresh can be cancelled by a scene reset. That is not a failure, so run it again.
 
-**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (2:48 measured, all demo checks passing) to play the whole story with captions for the video. The captions come from the demo only.
+**Scripted demo:** run `walk-guide-demo` with `speed` = `1.3` (about 2:51 at that speed with the practice chapter, estimated from caption timestamps; see the note below) to play the whole story with captions for the video. The captions come from the demo only.
 
 ## Before you push
 
@@ -58,8 +59,10 @@ CI runs only the Node tests. LEAF needs a running Lens Studio, so it is a manual
 
 1. `npm test` (unit tests, QC at 1,000 cases per rule, pulse trainer sync). If you changed `WalkGuidePlan.ts` or `WalkGuideConfig.ts`, run `npm run patterns` first.
 2. For a full QC pass: `QC_RUNS=10000 npm test`.
-3. In Lens Studio, with the Preview panel running on Interactive input, run all 21 LEAF scenarios.
+3. In Lens Studio, with the Preview panel running on Interactive input, run all 23 LEAF scenarios.
 4. If you touched the scene, the demo or anything it shows, run `walk-guide-demo` with `speed` = `1.3`. The Lens Studio log ends with `[Demo] elapsed ... failed checks 0`; keep it under 3 minutes.
+
+Known preview problem (2026-12-01): the preview sometimes froze for 9 to 50 s while the guidance sounds were playing. When a freeze hits a script, Lens Studio stops it with `Javascript execution has timed out`, guidance stops updating, and every later demo check fails. A probe that glided the course for 45 s froze in 2 of 3 runs with guidance sounds playing and in neither run without sound; on that machine the Windows audio engine (`audiodg`) was busy even at idle. The demo with the practice chapter has not passed end to end yet for this reason. If the log shows that error, check the audio output setup (for example a virtual mixer device) and run again before looking for a bug in the Lens.
 
 ## Pulse trainer
 
@@ -78,13 +81,13 @@ Learn AR with SPECS/            Lens Studio project
   Assets/GeneratedSFX/          Generated sound effects
   devpost/                      Design brief, submission text, video plan, lens icon
 docs/pulse-trainer/             Pulse trainer page (feel the code on a phone)
-scripts/                        Pattern export for the pulse trainer
+scripts/                        Pattern export for the pulse trainer, lens icon drawing
 tests/                          Node unit tests
 ```
 
 ## Lens icon
 
-The icon source is `Learn AR with SPECS/devpost/lens-icon.png`. Lens Studio keeps its working copy under `Cache/`, which is not committed. After a fresh clone, set the icon again. In the Editor API, read `project.metaInfo`, change it, then assign it back to `project.metaInfo`, because reading it returns a copy.
+The icon source is `Learn AR with SPECS/devpost/lens-icon.png`, drawn by `python scripts/lens-icon.py` (needs Pillow): the tactile guide strip, the warning dot band, the walking figure of the signal and vibration arcs, matching the scenery. Lens Studio keeps its working copy under `Cache/`, which is not committed. After a fresh clone, set the icon again. In the Editor API, read `project.metaInfo`, change it, then assign it back to `project.metaInfo`, because reading it returns a copy.
 
 ## Notes
 

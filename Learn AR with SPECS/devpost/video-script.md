@@ -5,21 +5,22 @@ Record Lens Studio's Interactive Preview (SPECS 27, Sunlit Room) from a **landsc
 ## Easiest way: the scripted demo
 
 1. Refresh the Preview panel (Interactive, Sunlit Room source).
-2. Open the LEAF panel, list scenarios, run `walk-guide-demo` with parameter `speed` = `1.3`. It takes about 2:48 (measured 167.7 s on 2026-12-01). The demo sets up its own course layout, so moving objects in the scene does not change it.
+2. Open the LEAF panel, list scenarios, run `walk-guide-demo` with parameter `speed` = `1.3`. It took 2:48 before the practice chapter was added (measured 167.7 s on 2026-12-01) and about 2:51 with it (estimated; see the README note on preview freezes during sound). The demo sets up its own course layout, so moving objects in the scene does not change it.
 3. Start screen recording just before pressing run. Captions on screen name each chapter, so narration can be short.
 
 The demo moves the course around a standing user, so the camera never moves. Hand and phone inputs are simulated inside the scenario and the captions say so.
 
 | Chapter (caption) | What the viewer sees |
 |---|---|
-| Intro | Demo notice, blue status card, pulse light legend |
-| 1. Check road, start | "On course", one weak pulse every 3 s |
-| 2. Drift off course | "Haptic: route right (3x)", then "route left (2x)", then back |
-| 3. Alert mode | Both, Haptic only, Sound only on the status card |
-| 4. Arm scan | Simulated hand: "Scan: obstacle", "Scan: route direction", then the hand leaves the view: "Scan: arm out of view" and one Error pulse |
-| 5. Phone | Tap stops and starts, long press changes mode (simulated call) |
-| 6. Obstacles | Pulse count is direction, strength is distance. Dead ahead becomes strong |
-| 7. Arrival | Green pulse light, "Arrived" |
+| Intro | Demo notice, status card, pulse light legend |
+| 1. Practice | Practice button, one obstacle pattern, the right number of simulated phone taps, "Correct", long press leaves |
+| 2. Check road, start | "On course", one weak pulse every 3 s |
+| 3. Drift off course | "Haptic: route right (3x)", then "route left (2x)", then back |
+| 4. Alert mode | Both, Haptic only, Sound only on the status card |
+| 5. Arm scan | Simulated hand: "Scan: obstacle", "Scan: route direction", then the hand leaves the view: "Scan: arm out of view" and one Error pulse |
+| 6. Phone | Tap stops and starts, long press changes mode (simulated call) |
+| 7. Obstacles | Pulse count is direction, strength is distance. Dead ahead becomes strong |
+| 8. Arrival | Green pulse light, "Arrived" |
 | Limits, license | Vibration needs a paired phone, recognition is simulated, MIT |
 
 ## Pulse light
@@ -30,12 +31,13 @@ Because the preview cannot vibrate, a small light beside the status card flashes
 
 The light is still something to look at. To show the signal the way a user gets it, film a phone lying on a table running the pulse trainer (`docs/pulse-trainer/index.html`, Android with Chrome). The motor buzz is audible, so the viewer hears one, two and three pulses and the faster repeat of a near obstacle. Play "Obstacle on the left, mid" and then "Obstacle on the right, near". Keep the room quiet and the phone on a hard surface.
 
-Say what it is: "This is the same pulse timing on a phone, the device that vibrates in Walk Guide. It is not the Spectacles app, so the strength presets are not reproduced." The demo alone is 2:48, so adding this segment leaves almost no room: trim the limits and license captions, or record the demo segment without the intro, to stay under 3:00.
+Say what it is: "This is the same pulse timing on a phone, the device that vibrates in Walk Guide. It is not the Spectacles app, so the strength presets are not reproduced." The demo alone is about 2:51, so adding this segment leaves almost no room: trim the limits and license captions, or record the demo segment without the intro, to stay under 3:00.
 
 ## Narration points
 
 - "Walk Guide is a demo of non-visual navigation cues for people with low vision. It is not a real walking aid."
 - "Direction is the number of pulses: one ahead, two left, three right. Distance is strength and speed. Quiet means fine."
+- "Before walking, practice mode plays the real patterns and you answer with the same number of taps you felt. That is how the code is learned."
 - "Pointing an arm works like a cane sweep. If the arm leaves the camera view, one error pulse says the scan stopped."
 - "The light next to the card is only for this video. A real user feels the pulses and never needs to see it."
 - "The glasses decide which pulse to send: left and right follow your head, and the arm scan reads head and hand together. The phone in your pocket only vibrates."

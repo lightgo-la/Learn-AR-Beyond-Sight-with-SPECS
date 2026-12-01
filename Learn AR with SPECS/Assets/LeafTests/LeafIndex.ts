@@ -2,6 +2,7 @@ import {scenariosIndex} from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecora
 import {ScenarioMetadata} from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata"
 import {WalkGuideArmScanScenario} from "./WalkGuideArmScanScenario"
 import {WalkGuideArrivalScenario} from "./WalkGuideArrivalScenario"
+import {WalkGuidePracticeScenario} from "./WalkGuidePracticeScenario"
 import {WalkGuidePulseIndicatorScenario} from "./WalkGuidePulseIndicatorScenario"
 import {WalkGuideDemoScenario} from "./WalkGuideDemoScenario"
 import {WalkGuideHapticObstacleScenario} from "./WalkGuideHapticObstacleScenario"
@@ -11,6 +12,7 @@ import {WalkGuideLogicScenario} from "./WalkGuideLogicScenario"
 import {WalkGuideModeCycleScenario} from "./WalkGuideModeCycleScenario"
 import {WalkGuideNoPhoneFallbackScenario} from "./WalkGuideNoPhoneFallbackScenario"
 import {WalkGuideObstacleScenario} from "./WalkGuideObstacleScenario"
+import {WalkGuideSignalScenario} from "./WalkGuideSignalScenario"
 import {WalkGuideScanLogicScenario} from "./WalkGuideScanLogicScenario"
 import {WalkGuideSoundOnlyScenario} from "./WalkGuideSoundOnlyScenario"
 import {WalkGuideStopSilenceScenario} from "./WalkGuideStopSilenceScenario"
@@ -48,6 +50,8 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "walk-guide-logic", typename: WalkGuideLogicScenario.getTypeName()},
     {id: "walk-guide-no-phone-fallback", typename: WalkGuideNoPhoneFallbackScenario.getTypeName()},
     {id: "walk-guide-pulse-indicator", typename: WalkGuidePulseIndicatorScenario.getTypeName()},
+    {id: "walk-guide-practice", typename: WalkGuidePracticeScenario.getTypeName()},
+    {id: "walk-guide-signal", typename: WalkGuideSignalScenario.getTypeName()},
     {id: "walk-guide-demo", typename: WalkGuideDemoScenario.getTypeName(), parameters: {speed: "1"}},
   ]
 }

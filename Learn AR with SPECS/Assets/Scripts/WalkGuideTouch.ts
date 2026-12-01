@@ -46,6 +46,34 @@ export class TouchClassifier {
   }
 }
 
+// Groups taps that follow each other closely into one count (practice answers: 1, 2 or 3 taps).
+// A group ends when no tap has come for TAP_GROUP_MS.
+export const TAP_GROUP_MS = 700
+
+export class TapCounter {
+  private count: number = 0
+  private lastMs: number = 0
+
+  tap(ms: number): void {
+    this.count++
+    this.lastMs = ms
+  }
+
+  // Returns the finished group's tap count once, or 0 while there is none or it may still grow.
+  poll(ms: number): number {
+    if (this.count === 0 || ms - this.lastMs < TAP_GROUP_MS) {
+      return 0
+    }
+    const count = this.count
+    this.count = 0
+    return count
+  }
+
+  reset(): void {
+    this.count = 0
+  }
+}
+
 export class PhoneInput {
   private classifier: TouchClassifier = new TouchClassifier()
 

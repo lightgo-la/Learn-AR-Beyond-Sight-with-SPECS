@@ -10,6 +10,10 @@ interface Built {
   maxZ: number
   minX: number
   maxX: number
+  minY: number
+  maxY: number
+  minNz: number
+  maxNz: number
 }
 const built: Built[] = []
 const g = globalThis as Record<string, unknown>
@@ -18,7 +22,7 @@ g.MeshIndexType = {UInt16: 0}
 g.MeshBuilder = class {
   topology = 0
   indexType = 0
-  private s: Built = {vertices: 0, indices: 0, minZ: Infinity, maxZ: -Infinity, minX: Infinity, maxX: -Infinity}
+  private s: Built = {vertices: 0, indices: 0, minZ: Infinity, maxZ: -Infinity, minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity, minNz: Infinity, maxNz: -Infinity}
   constructor() {
     built.push(this.s)
   }
@@ -27,6 +31,10 @@ g.MeshBuilder = class {
       this.s.vertices++
       this.s.minX = Math.min(this.s.minX, values[i])
       this.s.maxX = Math.max(this.s.maxX, values[i])
+      this.s.minY = Math.min(this.s.minY, values[i + 1])
+      this.s.maxY = Math.max(this.s.maxY, values[i + 1])
+      this.s.minNz = Math.min(this.s.minNz, values[i + 5])
+      this.s.maxNz = Math.max(this.s.maxNz, values[i + 5])
       this.s.minZ = Math.min(this.s.minZ, values[i + 2])
       this.s.maxZ = Math.max(this.s.maxZ, values[i + 2])
     }
@@ -138,4 +146,35 @@ test("the cone, bin and target stand on the paving, clear of the lamps, in the s
   }
   // The walk starts on the paving too.
   assert.ok(scene.RouteStart.z <= pavingNear + 1e-6, "route start is on the sidewalk")
+})
+
+test("signal lamps are separate meshes in front of the signal heads, with the countdown bars stacked upward", async () => {
+  const meshes = await import("../Learn AR with SPECS/Assets/Scripts/WalkGuideSceneryMeshes")
+  const {SIGNAL_BARS} = await import("../Learn AR with SPECS/Assets/Scripts/WalkGuideSignal")
+  const cases = [
+    {name: "far", host: "sidewalk" as const, make: meshes.farSignalLights, facing: 1},
+    {name: "near", host: "signal" as const, make: meshes.nearSignalLights, facing: -1},
+  ]
+  for (const c of cases) {
+    const host = await build(c.host)
+    const before = built.length
+    const lights = c.make()
+    assert.equal(lights.bars.length, SIGNAL_BARS)
+    const parts = built.slice(before)
+    assert.equal(parts.length, 2 + SIGNAL_BARS, c.name + " builds one mesh per lamp and bar")
+    for (const part of parts) {
+      assert.ok(part.vertices > 0, c.name + " light is empty")
+      // Lit parts sit on the face of the head that the walker reads, inside the host mesh's extent.
+      assert.ok(part.minZ >= host.minZ && part.maxZ <= host.maxZ, c.name + " light lies outside its signal")
+      assert.ok(part.minX >= host.minX && part.maxX <= host.maxX, c.name + " light lies outside its signal")
+      // Flat lamps face the reader of the head (back faces are culled, so a reversed lamp is invisible).
+      assert.ok(part.minNz === c.facing && part.maxNz === c.facing, c.name + " light does not face the reader")
+    }
+    const bars = parts.slice(2)
+    for (let i = 1; i < bars.length; i++) {
+      assert.ok(bars[i].minY > bars[i - 1].maxY, c.name + " bar " + i + " is not above bar " + (i - 1))
+    }
+    // The stop figure is above the walk figure.
+    assert.ok(parts[0].minY > parts[1].maxY, c.name + " stop lamp is not above the walk lamp")
+  }
 })

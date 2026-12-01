@@ -7,6 +7,7 @@ const NOTICE_TEXT_SIZE = 72
 const CAPTION_TEXT_SIZE = 64
 const LEGEND_TEXT_SIZE = 60
 const PULSE_FLASH_SECONDS = 0.12
+const BUTTON_COLUMN_OFFSET = 12
 
 @component
 export class WalkGuideUI extends BaseScriptComponent {
@@ -54,6 +55,7 @@ export class WalkGuideUI extends BaseScriptComponent {
   private onStartStop: (() => void) | null = null
   private onCheckRoad: (() => void) | null = null
   private onMode: (() => void) | null = null
+  private onPractice: (() => void) | null = null
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.onStart())
@@ -61,10 +63,11 @@ export class WalkGuideUI extends BaseScriptComponent {
     this.hideEvent.bind(() => this.hidePulses())
   }
 
-  setHandlers(onStartStop: () => void, onCheckRoad: () => void, onMode: () => void): void {
+  setHandlers(onStartStop: () => void, onCheckRoad: () => void, onMode: () => void, onPractice: () => void): void {
     this.onStartStop = onStartStop
     this.onCheckRoad = onCheckRoad
     this.onMode = onMode
+    this.onPractice = onPractice
   }
 
   setStatus(text: string): void {
@@ -165,6 +168,30 @@ export class WalkGuideUI extends BaseScriptComponent {
         this.onMode()
       }
     })
+
+    const practiceButton = this.createButton(this.practiceHost(), "Practice")
+    practiceButton.onTriggerUp.add(() => {
+      if (this.onPractice) {
+        this.onPractice()
+      }
+    })
+  }
+
+  // The Practice button is made here rather than in the scene: Alert mode moves left by one button
+  // width and Practice takes the place beside it, so the four buttons form a 2 x 2 grid.
+  private practiceHost(): SceneObject {
+    const host = global.scene.createSceneObject("PracticeButtonHost")
+    const parent = this.modeButtonHost.getParent()
+    if (parent) {
+      host.setParent(parent)
+    }
+    const mode = this.modeButtonHost.getTransform()
+    const at = mode.getLocalPosition()
+    mode.setLocalPosition(new vec3(at.x - BUTTON_COLUMN_OFFSET, at.y, at.z))
+    host.getTransform().setLocalPosition(new vec3(at.x + BUTTON_COLUMN_OFFSET, at.y, at.z))
+    host.getTransform().setLocalRotation(mode.getLocalRotation())
+    host.layer = this.modeButtonHost.layer
+    return host
   }
 
   private createButton(host: SceneObject, label: string): Button {
