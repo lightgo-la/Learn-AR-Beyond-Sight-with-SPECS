@@ -91,30 +91,40 @@ test("every scenery mesh fits a 16-bit index buffer", async () => {
   }
 })
 
-test("the cone, bin and target stand on the sidewalk, in the scene layout and in the demo layout", async () => {
-  const sidewalk = await build("sidewalk")
-  const scene = scenePositions(["RouteLine", "RouteStart", "ObstacleA", "ObstacleB", "Target"])
-  for (const name of ["RouteLine", "RouteStart", "ObstacleA", "ObstacleB", "Target"]) {
+test("the cone, bin and target stand on the paving, clear of the lamps, in the scene and demo layouts", async () => {
+  const meshes = await import("../Learn AR with SPECS/Assets/Scripts/WalkGuideSceneryMeshes")
+  const posts = ["Post_200L", "Post_200R", "Post_300L", "Post_300R", "Post_400L", "Post_400R"]
+  const names = ["RouteLine", "RouteStart", "ObstacleA", "ObstacleB", "Target", ...posts]
+  const scene = scenePositions(names)
+  for (const name of names) {
     assert.ok(scene[name], name + " found in the scene")
   }
   const line = scene.RouteLine
-  // Sidewalk extent in world space. Obstacles keep a margin for their own footprint (the cone base is 38 cm
-  // wide); the crossing signal on Target may stand right at the end of the paving, where the crossing starts.
-  const margin: {[name: string]: number} = {ObstacleA: 20, ObstacleB: 20, Target: 0}
-  const halfWidth = Math.min(-sidewalk.minX, sidewalk.maxX)
+  // Paved walking surface in world space. The curb, grass verge and roads around it are part of the same
+  // mesh, so the mesh bounds are not the paving: use the exported paving half width.
+  const pavingNear = line.z + meshes.SIDEWALK_NEAR
+  const pavingFar = line.z + meshes.SIDEWALK_FAR
+  // Footprint half size of each object. The crossing signal stands SIGNAL_OFFSET_Z in front of its anchor,
+  // so its base stays on the paving when the anchor sits at the very end of the sidewalk.
+  const footprint: {[name: string]: number} = {ObstacleA: meshes.CONE_BASE_HALF, ObstacleB: meshes.BIN_RADIUS, Target: meshes.SIGNAL_BASE_RADIUS}
+  const offsetZ: {[name: string]: number} = {ObstacleA: 0, ObstacleB: 0, Target: meshes.SIGNAL_OFFSET_Z}
 
   const demo = demoLayout()
   assert.deepEqual(Object.keys(demo).sort(), ["ObstacleA", "ObstacleB", "Target"], "demo layout parsed")
   const layouts = {scene: scene, demo: {...scene, ...demo}}
   for (const [layout, at] of Object.entries(layouts)) {
     for (const name of ["ObstacleA", "ObstacleB", "Target"]) {
-      const p = at[name]
-      const nearZ = line.z + sidewalk.maxZ - margin[name]
-      const farZ = line.z + sidewalk.minZ + margin[name]
-      assert.ok(p.z <= nearZ && p.z >= farZ, layout + " " + name + " at z " + p.z + " is off the sidewalk (" + farZ + " to " + nearZ + ")")
-      assert.ok(Math.abs(p.x - line.x) <= halfWidth, layout + " " + name + " at x " + p.x + " is off the sidewalk")
+      const x = at[name].x - line.x
+      const z = at[name].z + offsetZ[name]
+      const r = footprint[name]
+      assert.ok(z + r <= pavingNear && z - r >= pavingFar, layout + " " + name + " at z " + z + " (footprint " + r + ") is off the paving (" + pavingFar + " to " + pavingNear + ")")
+      assert.ok(Math.abs(x) + r <= meshes.PAVING_HALF, layout + " " + name + " at x " + x + " (footprint " + r + ") is off the paving (+/-" + meshes.PAVING_HALF + ")")
+      for (const post of posts) {
+        const gap = Math.hypot(at[name].x - scene[post].x, z - scene[post].z) - r - meshes.LAMP_BASE_RADIUS
+        assert.ok(gap >= 2, layout + " " + name + " overlaps the lamp " + post + " (gap " + gap.toFixed(1) + " cm)")
+      }
     }
   }
   // The walk starts on the paving too.
-  assert.ok(scene.RouteStart.z <= line.z + sidewalk.maxZ + 1e-6, "route start is on the sidewalk")
+  assert.ok(scene.RouteStart.z <= pavingNear + 1e-6, "route start is on the sidewalk")
 })

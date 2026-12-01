@@ -9,11 +9,12 @@ const MIN_SECONDS_AT_NORMAL_SPEED = 180
 const COURSE_OBJECTS = ["RouteStart", "Target", "RouteLine", "ObstacleA", "ObstacleB", "RouteMarkers"]
 
 // The demo's timing (glide distances, when the user arrives, which obstacle the arm points at) is built
-// around this layout, which also matches the sidewalk mesh on RouteLine (z -170 to -500). The demo sets
+// around this layout, which keeps every object on the paving of the sidewalk mesh on RouteLine (z 0 to -500,
+// x within +/-82) and clear of the street lamps (tests/scenery.test.ts checks both). The demo sets
 // it up itself, so moving objects in the scene for interactive use does not break the recording.
 const DEMO_LAYOUT: [string, number, number][] = [
-  ["ObstacleA", 80, -250],
-  ["ObstacleB", -90, -380],
+  ["ObstacleA", 55, -250],
+  ["ObstacleB", -55, -380],
   ["Target", 0, -500],
 ]
 
