@@ -24,7 +24,7 @@ The demo moves the course around a standing user, so the camera never moves. Han
 
 ## Pulse light
 
-Because the preview cannot vibrate, a small light beside the status card flashes for every pulse that would be sent: blue weak, yellow medium, orange strong, green arrived. A legend line under the status card says so. Mention in the narration that this is a visual echo for the video.
+Because the preview cannot vibrate, a small light beside the status card flashes for every pulse that would be sent: light blue weak, yellow medium, orange strong, green arrived. A legend line under the status card says so. Mention in the narration that this is a visual echo for the video.
 
 ## Let viewers hear the real code (optional, about 10 s)
 

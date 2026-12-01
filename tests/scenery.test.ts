@@ -104,26 +104,37 @@ test("the cone, bin and target stand on the paving, clear of the lamps, in the s
   // mesh, so the mesh bounds are not the paving: use the exported paving half width.
   const pavingNear = line.z + meshes.SIDEWALK_NEAR
   const pavingFar = line.z + meshes.SIDEWALK_FAR
-  // Footprint half size of each object. The crossing signal stands SIGNAL_OFFSET_Z in front of its anchor,
-  // so its base stays on the paving when the anchor sits at the very end of the sidewalk.
-  const footprint: {[name: string]: number} = {ObstacleA: meshes.CONE_BASE_HALF, ObstacleB: meshes.BIN_RADIUS, Target: meshes.SIGNAL_BASE_RADIUS}
-  const offsetZ: {[name: string]: number} = {ObstacleA: 0, ObstacleB: 0, Target: meshes.SIGNAL_OFFSET_Z}
+  // Footprint half size of each object. The near-side signal pole stands beside the crossing, offset from
+  // its anchor (the arrival point), so its base stays on the paving when the anchor sits at the kerb.
+  const footprint: {[name: string]: number} = {ObstacleA: meshes.CONE_BASE_HALF, ObstacleB: meshes.BIN_RADIUS, Target: meshes.SIGNAL_POLE_RADIUS}
+  const offset: {[name: string]: [number, number]} = {ObstacleA: [0, 0], ObstacleB: [0, 0], Target: [meshes.SIGNAL_OFFSET_X, meshes.SIGNAL_OFFSET_Z]}
+  // Lamps stand in the grass verge, outside their posts on the curb line.
+  const lamps = posts.map((post) => ({name: post, x: scene[post].x + Math.sign(scene[post].x - line.x) * meshes.LAMP_VERGE_OFFSET, z: scene[post].z}))
+  for (const lamp of lamps) {
+    const x = Math.abs(lamp.x - line.x)
+    assert.ok(x - meshes.LAMP_BASE_RADIUS >= meshes.CURB_OUTER && x + meshes.LAMP_BASE_RADIUS <= meshes.VERGE_OUTER, lamp.name + " lamp at x " + lamp.x + " is not in the grass verge")
+  }
 
   const demo = demoLayout()
   assert.deepEqual(Object.keys(demo).sort(), ["ObstacleA", "ObstacleB", "Target"], "demo layout parsed")
   const layouts = {scene: scene, demo: {...scene, ...demo}}
   for (const [layout, at] of Object.entries(layouts)) {
     for (const name of ["ObstacleA", "ObstacleB", "Target"]) {
-      const x = at[name].x - line.x
-      const z = at[name].z + offsetZ[name]
+      const x = at[name].x - line.x + offset[name][0]
+      const z = at[name].z + offset[name][1]
       const r = footprint[name]
       assert.ok(z + r <= pavingNear && z - r >= pavingFar, layout + " " + name + " at z " + z + " (footprint " + r + ") is off the paving (" + pavingFar + " to " + pavingNear + ")")
       assert.ok(Math.abs(x) + r <= meshes.PAVING_HALF, layout + " " + name + " at x " + x + " (footprint " + r + ") is off the paving (+/-" + meshes.PAVING_HALF + ")")
-      for (const post of posts) {
-        const gap = Math.hypot(at[name].x - scene[post].x, z - scene[post].z) - r - meshes.LAMP_BASE_RADIUS
-        assert.ok(gap >= 2, layout + " " + name + " overlaps the lamp " + post + " (gap " + gap.toFixed(1) + " cm)")
+      for (const lamp of lamps) {
+        const gap = Math.hypot(x + line.x - lamp.x, z - lamp.z) - r - meshes.LAMP_BASE_RADIUS
+        assert.ok(gap >= 2, layout + " " + name + " overlaps the lamp " + lamp.name + " (gap " + gap.toFixed(1) + " cm)")
       }
     }
+    // The arrival point is on the tactile path, and the signal pole stands beside it, not on the path or on
+    // the warning band in front of the kerb.
+    assert.ok(Math.abs(at.Target.x - line.x) <= meshes.STRIP_HALF, layout + " Target is off the tactile path")
+    const poleX = Math.abs(at.Target.x - line.x + meshes.SIGNAL_OFFSET_X)
+    assert.ok(poleX - meshes.SIGNAL_POLE_RADIUS >= meshes.WARNING_HALF + 2, layout + " signal pole stands on the tactile paving")
   }
   // The walk starts on the paving too.
   assert.ok(scene.RouteStart.z <= pavingNear + 1e-6, "route start is on the sidewalk")

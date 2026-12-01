@@ -67,7 +67,7 @@ CI runs only the Node tests. LEAF needs a running Lens Studio, so it is a manual
 
 ## Pulse light
 
-The preview cannot vibrate, so a small light beside the status card flashes for each pulse that would be sent: blue weak, yellow medium, orange strong, green arrived. It is a visual echo for demos and not part of the non-visual experience.
+The preview cannot vibrate, so a small light beside the status card flashes for each pulse that would be sent: light blue weak, yellow medium, orange strong, green arrived. It is a visual echo for demos and not part of the non-visual experience.
 
 ## Project layout
 

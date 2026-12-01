@@ -136,7 +136,7 @@ export class WalkGuideUI extends BaseScriptComponent {
     if (this.legendHost) {
       const legendText = this.legendHost.createComponent("Component.Text") as Text
       legendText.size = LEGEND_TEXT_SIZE
-      legendText.text = "Pulse light: blue weak, yellow medium,\norange strong, green arrived"
+      legendText.text = "Pulse light: light blue weak, yellow medium,\norange strong, green arrived"
     }
 
     if (this.captionHost) {

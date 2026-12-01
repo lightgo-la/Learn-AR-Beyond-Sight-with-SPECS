@@ -113,9 +113,13 @@ export class Part {
     this.face([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], color, ao)
   }
 
-  // A flat rectangle facing +z (signs, lamp lenses, pictogram pixels).
-  panel(cx: number, cy: number, z: number, hw: number, hh: number, color: RGB): void {
-    this.face([cx - hw, cy - hh, z], [cx + hw, cy - hh, z], [cx + hw, cy + hh, z], [cx - hw, cy + hh, z], [0, 0, 1], color, 1)
+  // A flat rectangle facing +z, or -z when facing is -1 (signs, lamp lenses, pictogram pixels).
+  panel(cx: number, cy: number, z: number, hw: number, hh: number, color: RGB, facing: number = 1): void {
+    if (facing > 0) {
+      this.face([cx - hw, cy - hh, z], [cx + hw, cy - hh, z], [cx + hw, cy + hh, z], [cx - hw, cy + hh, z], [0, 0, 1], color, 1)
+    } else {
+      this.face([cx + hw, cy - hh, z], [cx - hw, cy - hh, z], [cx - hw, cy + hh, z], [cx + hw, cy + hh, z], [0, 0, -1], color, 1)
+    }
   }
 
   // An upward-facing surface split into cells so color and occlusion can vary across it.

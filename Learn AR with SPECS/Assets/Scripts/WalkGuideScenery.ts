@@ -1,4 +1,4 @@
-import {bin, cone, lamp, signal, sidewalk} from "./WalkGuideSceneryMeshes"
+import {bin, cone, lamp, LAMP_VERGE_OFFSET, signal, sidewalk} from "./WalkGuideSceneryMeshes"
 
 @component
 export class WalkGuideScenery extends BaseScriptComponent {
@@ -31,11 +31,13 @@ export class WalkGuideScenery extends BaseScriptComponent {
     this.attach(this.target, "CrossingSignal", signal())
     const lampMesh = lamp()
     for (const post of this.posts) {
-      this.attach(post, "StreetLamp", lampMesh)
+      // The posts sit on the curb line; the lamps stand a little further out, in the grass verge.
+      const side = post && post.getTransform().getWorldPosition().x < 0 ? -1 : 1
+      this.attach(post, "StreetLamp", lampMesh, new vec3(side * LAMP_VERGE_OFFSET, 0, 0))
     }
   }
 
-  private attach(anchor: SceneObject, name: string, mesh: RenderMesh): void {
+  private attach(anchor: SceneObject, name: string, mesh: RenderMesh, offset: vec3 = vec3.zero()): void {
     if (!anchor) {
       return
     }
@@ -45,7 +47,7 @@ export class WalkGuideScenery extends BaseScriptComponent {
     }
     const child = global.scene.createSceneObject(name)
     child.setParent(anchor)
-    child.getTransform().setLocalPosition(vec3.zero())
+    child.getTransform().setLocalPosition(offset)
     const visual = child.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     visual.mesh = mesh
     visual.mainMaterial = this.material
