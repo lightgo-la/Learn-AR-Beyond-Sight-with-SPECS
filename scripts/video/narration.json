@@ -1,0 +1,70 @@
+[
+ [
+  "Walk Guide: non-visual",
+  "Walk Guide is a Spectacles Lens demo of navigation cues for people with low vision, felt instead of read. It is not a real walking aid."
+ ],
+ [
+  "1. Practice first",
+  "Before walking, practice mode plays real obstacle patterns. You answer with as many phone taps as pulses you felt."
+ ],
+ [
+  "2. Check the road",
+  "Guidance starts from a button or a phone tap. On course, the Lens stays almost silent: one soft pulse every three seconds."
+ ],
+ [
+  "On course: one soft",
+  "The small light beside the status card only echoes each vibration for this video. A real user feels the pulses and never needs to look."
+ ],
+ [
+  "3. Drift off course",
+  "Drift off course, and the pulse count says which way to turn. Three pulses mean right, two mean left, one means ahead."
+ ],
+ [
+  "Route on the left",
+  "Now the route is on the left, so two pulses."
+ ],
+ [
+  "Back on course",
+  "Back on course, and it goes quiet again."
+ ],
+ [
+  "4. Alert mode",
+  "Alert mode switches between both, haptic only, and sound only. Without a linked phone, both falls back to sound."
+ ],
+ [
+  "5. Arm scan",
+  "Point your arm like a cane. The glasses combine head and hand tracking: it buzzes on an obstacle, and gives a success pulse along the route."
+ ],
+ [
+  "Arm leaves the camera view",
+  "If the arm leaves the camera view, one error pulse says the scan stopped."
+ ],
+ [
+  "6. Phone",
+  "The phone in your pocket vibrates. A tap stops or starts guidance, and a long press changes the mode. Here the phone is simulated."
+ ],
+ [
+  "7. Obstacles",
+  "For obstacles, the pulse count is still the direction, while strength and speed give the distance."
+ ],
+ [
+  "Obstacle on the right",
+  "An obstacle on the right: three pulses, faster as it gets closer."
+ ],
+ [
+  "An obstacle dead ahead",
+  "Dead ahead and close, the warning turns strong and fast. An obstacle always wins over route guidance."
+ ],
+ [
+  "8. Arrival",
+  "At the crossing, arrival is a success pulse and a short rising tone."
+ ],
+ [
+  "Limits:",
+  "Vibration needs a paired phone and was not felt on Spectacles. Obstacles and the road are virtual stand-ins."
+ ],
+ [
+  "Walk Guide - MIT",
+  "Walk Guide is MIT licensed. Thanks for watching."
+ ]
+]

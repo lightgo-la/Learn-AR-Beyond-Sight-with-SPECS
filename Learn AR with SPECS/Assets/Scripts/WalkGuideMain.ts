@@ -79,6 +79,7 @@ export class WalkGuideMain extends BaseScriptComponent {
   private practiceTaps: TapCounter = new TapCounter()
   private practiceNextAt: number = 0
   private practiceLines: string[] = []
+  private audioMuted: boolean = false
 
   private haptics: HapticPlayer | null = null
   private phoneInput: PhoneInput | null = null
@@ -149,6 +150,13 @@ export class WalkGuideMain extends BaseScriptComponent {
       running: practice !== null,
       expected: practice && practice.current ? practice.current.count : 0,
     }
+  }
+
+  // For recording the preview: on some machines the Lens Studio preview freezes for seconds while it plays
+  // sounds. Muted, the Lens still decides every sound as usual but logs it ("[WalkGuideAudio] <track>")
+  // instead of playing it, so the sound can be mixed into the recording afterwards.
+  debugMuteAudio(muted: boolean): void {
+    this.audioMuted = muted
   }
 
   debugCounts(): {
@@ -335,8 +343,12 @@ export class WalkGuideMain extends BaseScriptComponent {
     if (!audio || !track) {
       return
     }
-    audio.audioTrack = track
-    audio.play(1)
+    if (this.audioMuted) {
+      console.log("[WalkGuideAudio] " + track.name)
+    } else {
+      audio.audioTrack = track
+      audio.play(1)
+    }
     this.audioPulses++
     if (track === this.obstacleTrack) {
       this.obstacleSounds++

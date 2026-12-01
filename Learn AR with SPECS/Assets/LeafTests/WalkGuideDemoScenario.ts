@@ -84,6 +84,9 @@ export class WalkGuideDemoScenario extends Scenario {
     }
     const course = new DemoCourse(user, COURSE_OBJECTS)
     const main = walkGuideMain()
+    // muteAudio = 1 logs the sounds instead of playing them (see WalkGuideMain.debugMuteAudio).
+    const muteAudio = config ? config.getNumber("muteAudio") === 1 : false
+    main.debugMuteAudio(muteAudio)
     const caption = (text: string): void => {
       main.ui.setCaption(text)
       console.log("[Demo] " + text)
@@ -222,6 +225,7 @@ export class WalkGuideDemoScenario extends Scenario {
     await this.beat(4)
     caption("")
 
+    main.debugMuteAudio(false)
     const counts = main.debugCounts()
     this.check("pulse indicator matches pulses", counts.flashes === counts.haptic && counts.haptic > 20)
     const elapsed = getTime() - startedAt

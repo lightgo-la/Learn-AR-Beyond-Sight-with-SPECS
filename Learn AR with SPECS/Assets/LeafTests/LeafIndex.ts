@@ -52,6 +52,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "walk-guide-pulse-indicator", typename: WalkGuidePulseIndicatorScenario.getTypeName()},
     {id: "walk-guide-practice", typename: WalkGuidePracticeScenario.getTypeName()},
     {id: "walk-guide-signal", typename: WalkGuideSignalScenario.getTypeName()},
-    {id: "walk-guide-demo", typename: WalkGuideDemoScenario.getTypeName(), parameters: {speed: "1"}},
+    {id: "walk-guide-demo", typename: WalkGuideDemoScenario.getTypeName(), parameters: {speed: "1", muteAudio: "0"}},
   ]
 }

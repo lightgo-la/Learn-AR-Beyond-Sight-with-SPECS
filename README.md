@@ -64,6 +64,16 @@ CI runs only the Node tests. LEAF needs a running Lens Studio, so it is a manual
 
 Known preview problem (2026-12-01): the preview sometimes froze for 9 to 50 s while the guidance sounds were playing. When a freeze hits a script, Lens Studio stops it with `Javascript execution has timed out`, guidance stops updating, and every later demo check fails. A probe that glided the course for 45 s froze in 2 of 3 runs with guidance sounds playing and in neither run without sound; on that machine the Windows audio engine (`audiodg`) was busy even at idle. The demo with the practice chapter has not passed end to end yet for this reason. If the log shows that error, check the audio output setup (for example a virtual mixer device) and run again before looking for a bug in the Lens.
 
+## Recording the video
+
+The submission video (`video/walk-guide-demo.mp4`, 2:57, not committed) is the real Lens Studio preview running `walk-guide-demo`, with a side panel, English narration and the Lens sounds. `scripts/video/` rebuilds it on Windows (Pillow, numpy, ffmpeg):
+
+1. In a scratch folder: `place.ps1 -X -7000 -Y 100 -Wd 3660 -Ht 1200` moves the Lens Studio window off-screen and makes the Preview panel about 720 x 1050. Nothing on the desktop is touched after that.
+2. Start `capture.ps1 -Seconds 190 -Fps 25 -CX 2926 -CY 106 -CW 720 -CH 1050 -OutDir frames` (it grabs the window with `PrintWindow`, so the window does not need to be visible), then run `walk-guide-demo` with `speed` = `1.3`, `muteAudio` = `1` and `__leaf__log_level` = `ERROR` (the default log level prints LEAF's run line over the preview).
+3. `restore.ps1 -X <x> -Y <y> -Wd <w> -Ht <h>` puts the window back. `tts.ps1` writes the narration from `narration.json`, and `python compose.py <Lens Studio log> walk-guide-demo.mp4` builds the video.
+
+`muteAudio` = `1` makes the Lens log each sound (`[WalkGuideAudio] <track>`) instead of playing it, because the preview froze while playing sounds (see "Before you push"). `compose.py` then mixes the Lens's own sound files in at the logged times. The sounds in the video are therefore the right files at the right moments, but mono, not spatial.
+
 ## Pulse trainer
 
 `docs/pulse-trainer/index.html` lets anyone feel the Walk Guide code on an Android phone with Chrome: explore each pattern, then take a 12-pattern quiz on direction and distance, at the Lens gap of 180 ms or at 250 and 350 ms. Phones without vibration (such as iPhone) get sound clicks. The patterns are generated from the Lens scripts by `npm run patterns`, and a unit test fails if the page and the Lens drift apart. A web page can only switch the motor on and off, so the strength presets of the Spectacles app are not reproduced.
