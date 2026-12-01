@@ -6,7 +6,7 @@ A Spectacles (SPECS) Lens demo for **Learn AR with SPECS**: navigation cues for 
 
 <img width="2542" height="1373" alt="Learn-AR-Beyond-Sight-with-SPECS" src="https://github.com/user-attachments/assets/aa9144e9-3c58-4939-a16f-5c1babfde712" />
 
-
+▶️ Watch the Demo Video: https://youtu.be/g5GTSNJ1TM4
 
 ## Idea
 
